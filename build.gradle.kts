@@ -12,9 +12,8 @@ plugins {
 
 dokka {
     dokkaPublications.html {
-        // Generated straight into docs/, which GitHub Pages serves
-        outputDirectory.set(layout.projectDirectory.dir("docs"))
-        // Landing page of the generated site (docs/index.html)
+        // Generated into build/dokka/html; .github/workflows/docs.yml publishes it to GitHub Pages on each release
+        // Landing page of the generated site (index.html)
         includes.from(layout.projectDirectory.file("documentation/INDEX.md"))
     }
 }

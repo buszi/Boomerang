@@ -35,7 +35,6 @@ androidApp/                                sample app: Android application, Frag
 iosApp/                                    Xcode project wrapping the sample app for iOS
 build-logic/convention/                    Gradle convention plugins: targets, SDKs, JVM target, Dokka
 documentation/                             contributor guides and the API site's landing page (INDEX.md)
-docs/                                      GENERATED API reference (Dokka), served by GitHub Pages; don't edit
 ```
 
 Build configuration that applies to every module goes in `build-logic/convention`, not in module scripts.
@@ -53,7 +52,7 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 ./gradlew :androidApp:connectedAndroidTest        # UI tests, needs an emulator
 ./gradlew :app:run                                # sample app on Desktop
 ./gradlew :androidApp:installDebug                # sample app on Android
-./gradlew :dokkaGenerate                          # regenerate docs/ (normally only when releasing)
+./gradlew :dokkaGenerate                          # API reference into build/dokka/html (CI publishes it on release)
 ```
 
 ## Conventions
@@ -81,6 +80,5 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 - [ ] KDoc is updated for changed public API
 - [ ] The relevant `MODULE.md` and the README are updated if usage changed
 - [ ] The guides in `documentation/` are updated if you changed something they describe
-- [ ] `docs/` is untouched. It's regenerated at release time.
 
 Release notes are written in the GitHub release, so you don't need to edit a changelog file.
