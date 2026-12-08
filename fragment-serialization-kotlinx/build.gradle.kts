@@ -15,6 +15,4 @@ dependencies {
 
     implementation(libs.androidx.fragment.core)
     implementation(libs.androidx.lifecycle.runtime)
-
-    implementation(libs.kotlin.serialization.core)
 }

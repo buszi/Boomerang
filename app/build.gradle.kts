@@ -18,7 +18,7 @@ kotlin {
 
             implementation(libs.androidx.navigation.multiplatform)
 
-            implementation(libs.kotlin.serialization.core)
+            implementation(libs.kotlinx.serialization.core)
 
             implementation(compose.ui)
             implementation(compose.material3)

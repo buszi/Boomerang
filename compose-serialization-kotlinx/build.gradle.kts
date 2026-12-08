@@ -19,8 +19,6 @@ kotlin {
             implementation(compose.runtime)
 
             implementation(libs.androidx.lifecycle.compose)
-
-            implementation(libs.kotlin.serialization.core)
         }
     }
 }

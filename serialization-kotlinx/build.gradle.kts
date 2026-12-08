@@ -14,7 +14,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.core)
 
-            implementation(libs.kotlin.serialization.core)
+            api(libs.kotlinx.serialization.core)
         }
         
         commonTest.dependencies {

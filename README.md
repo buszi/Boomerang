@@ -88,6 +88,8 @@ implementation("io.github.buszi.boomerang:fragment:1.6.0")
 implementation("io.github.buszi.boomerang:fragment-serialization-kotlinx:1.6.0")
 ```
 
+The serialization modules bring in the `kotlinx-serialization-core` runtime. To mark your own classes `@Serializable`, apply the [Kotlin serialization plugin](https://github.com/Kotlin/kotlinx.serialization#setup) (`kotlin("plugin.serialization")`) to your module.
+
 Pick what fits your project. A Compose-only app typically needs `core`, `compose`, `serialization-kotlinx`, and `compose-serialization-kotlinx`. A Fragment-only app needs `core`, `fragment`, `serialization-kotlinx`, and `fragment-serialization-kotlinx`.
 
 ## Usage

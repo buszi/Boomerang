@@ -11,9 +11,15 @@ Replace `<version>` with the latest release shown in the [README](https://github
 ```kotlin
 implementation("io.github.buszi.boomerang:core:<version>")
 implementation("io.github.buszi.boomerang:serialization-kotlinx:<version>")
+```
 
-// Kotlinx Serialization dependency
-implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:<kotlinx-serialization-version>")
+This brings in the `kotlinx-serialization-core` runtime. To make your classes `@Serializable`, apply the
+[Kotlin serialization plugin](https://github.com/Kotlin/kotlinx.serialization#setup) to your module:
+
+```kotlin
+plugins {
+    kotlin("plugin.serialization") version "<kotlin-version>"
+}
 ```
 
 ## Configuration
