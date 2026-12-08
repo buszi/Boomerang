@@ -4,6 +4,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import io.buszi.boomerang.fragment.catchBoomerangWithLifecycleEvent
 import io.buszi.boomerang.serialization.kotlinx.kotlinxSerializationBoomerangCatcher
+import io.buszi.boomerang.serialization.kotlinx.serializableKeyOf
 import kotlinx.serialization.Serializable
 
 /**
@@ -58,7 +59,7 @@ inline fun <reified T : @Serializable Any> Fragment.consumeSerializableWithLifec
 /**
  * Extension function for Fragment that catches serializable objects of type [T] at a specific lifecycle event.
  * 
- * This overload automatically uses the qualified name of type [T] as the key.
+ * This overload automatically uses [serializableKeyOf] for [T] as the key.
  * The catcher function returns a boolean indicating whether the object was successfully handled.
  *
  * @param T The type of serializable object to catch
@@ -70,7 +71,7 @@ inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecyc
     crossinline catcher: (T) -> Boolean,
 ) {
     catchSerializableWithLifecycleEvent(
-        key = requireNotNull(T::class.qualifiedName),
+        key = serializableKeyOf<T>(),
         lifecycleEvent = lifecycleEvent,
         catcher = catcher,
     )
@@ -79,7 +80,7 @@ inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecyc
 /**
  * Extension function for Fragment that consumes serializable objects of type [T] at a specific lifecycle event.
  * 
- * This overload automatically uses the qualified name of type [T] as the key and is similar to 
+ * This overload automatically uses [serializableKeyOf] for [T] as the key and is similar to 
  * [catchSerializableWithLifecycleEvent] but automatically returns true after the catcher function is called,
  * indicating that the object was successfully handled.
  *
@@ -92,7 +93,7 @@ inline fun <reified T : @Serializable Any> Fragment.consumeSerializableWithLifec
     crossinline catcher: (T) -> Unit,
 ) {
     consumeSerializableWithLifecycleEvent(
-        key = requireNotNull(T::class.qualifiedName),
+        key = serializableKeyOf<T>(),
         lifecycleEvent = lifecycleEvent,
         catcher = catcher,
     )

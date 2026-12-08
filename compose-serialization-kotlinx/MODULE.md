@@ -45,10 +45,10 @@ ConsumeSerializableLifecycleEffect<UserPreference>("user_preferences") { prefere
 
 ### Using type as key
 
-Both `Catch` and `Consume` variants have overloads that use the type's qualified name as the key, so you don't need to manage key strings:
+Both `Catch` and `Consume` variants have overloads that derive the key from the type ([`serializableKeyOf<T>()`](https://github.com/buszi/Boomerang/blob/main/serialization-kotlinx/MODULE.md#the-type-based-key)), so you don't need to manage key strings:
 
 ```kotlin
-// These use the qualified name of UserPreference as the key
+// These use serializableKeyOf<UserPreference>() as the key
 CatchSerializableLifecycleEffect<UserPreference> { preference ->
     pref = preference
     true
@@ -102,9 +102,9 @@ BoomerangConfig.format = BoomerangFormat {
 | Component | Description |
 |-----------|-------------|
 | `CatchSerializableLifecycleEffect(key, ...) { }` | Catch and optionally consume a `@Serializable` object at a lifecycle event |
-| `CatchSerializableLifecycleEffect<T> { }` | Same, using type's qualified name as key |
+| `CatchSerializableLifecycleEffect<T> { }` | Same, using `serializableKeyOf<T>()` as key |
 | `ConsumeSerializableLifecycleEffect(key, ...) { }` | Catch and always consume a `@Serializable` object at a lifecycle event |
-| `ConsumeSerializableLifecycleEffect<T> { }` | Same, using type's qualified name as key |
+| `ConsumeSerializableLifecycleEffect<T> { }` | Same, using `serializableKeyOf<T>()` as key |
 
 ## Requirements
 

@@ -71,7 +71,7 @@ That path only matters for a `Boomerang` built by hand.
 | Case | Behaviour |
 |---|---|
 | A nullable property whose default isn't `null`, read from a `Boomerang` without that key | Decodes as `null`, not the default, because a missing key is how `null` is stored |
-| Type-keyed helpers (`storeValue(value)` without a key) | The key is `T::class.qualifiedName`, so every `List<…>` shares one key, and so do all instances of a type |
+| Type-keyed helpers (`storeValue(value)` without a key) | The key is `serializableKeyOf<T>()`. Collections include their element types, but your own generic classes (`Box<Foo>`, `Box<Bar>`) share a key |
 | Enums at the top level on iOS | Like everywhere in kotlinx.serialization on Kotlin/Native, the enum needs `@Serializable` |
 
 ## Code map

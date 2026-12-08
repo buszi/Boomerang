@@ -63,13 +63,23 @@ val store: BoomerangStore = // from LocalBoomerangStore.current or findBoomerang
 // Store with an explicit key
 store.storeValue("user_preferences", UserPreference("dark", true, 14))
 
-// Or use the type's qualified name as the key
+// Or let the type decide the key (see below)
 store.storeValue(UserPreference("dark", true, 14))
 
 // Retrieve
 val pref: UserPreference? = store.getSerializable("user_preferences")
 val pref: UserPreference? = store.getSerializable() // type-based key
 ```
+
+### The type-based key
+
+The keyless functions all use the same key, `serializableKeyOf<T>()`:
+
+- For a class, it's the class's serial name: its fully qualified name, or the name given with `@SerialName`.
+- For lists, sets, arrays and maps, it also includes the element types, so `List<Foo>` and `List<Bar>` don't collide.
+- Your own generic classes are the exception: `Box<Foo>` and `Box<Bar>` share a key. Store those with an explicit key.
+
+Call it yourself when you need the key, for example `store.dropValue(serializableKeyOf<UserPreference>())`.
 
 ### Maps
 
@@ -122,9 +132,9 @@ store.tryConsumeValue("user_preferences", catcher)
 | Function | Description |
 |----------|-------------|
 | `storeValue(key, value)` | Serialize and store an object with an explicit key |
-| `storeValue(value)` | Serialize and store, using the type's qualified name as key |
+| `storeValue(value)` | Serialize and store, using `serializableKeyOf<T>()` as key |
 | `getSerializable(key)` | Retrieve and deserialize an object by key |
-| `getSerializable()` | Retrieve and deserialize, using the type's qualified name as key |
+| `getSerializable()` | Retrieve and deserialize, using `serializableKeyOf<T>()` as key |
 
 ### Boomerang extensions
 
@@ -138,6 +148,7 @@ store.tryConsumeValue("user_preferences", catcher)
 | Component | Description |
 |-----------|-------------|
 | `BoomerangFormat` | Serializes objects to `Boomerang` and back. Configurable via `SerializersModule`. |
+| `serializableKeyOf<T>()` | The key the type-based functions use for `T` |
 | `kotlinxSerializationBoomerangCatcher` | Creates a `BoomerangCatcher` that deserializes before passing to your lambda |
 
 ## Requirements

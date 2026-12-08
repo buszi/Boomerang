@@ -46,7 +46,7 @@ consumeSerializableWithLifecycleEvent<UserPreference>("user_preferences") { pref
 
 ### Using type as key
 
-Both `catch` and `consume` variants have overloads that use the type's qualified name as the key:
+Both `catch` and `consume` variants have overloads that derive the key from the type ([`serializableKeyOf<T>()`](https://github.com/buszi/Boomerang/blob/main/serialization-kotlinx/MODULE.md#the-type-based-key)):
 
 ```kotlin
 catchSerializableWithLifecycleEvent<UserPreference> { preference ->
@@ -102,9 +102,9 @@ BoomerangConfig.format = BoomerangFormat {
 | Component | Description |
 |-----------|-------------|
 | `catchSerializableWithLifecycleEvent(key, ...) { }` | Catch and optionally consume a `@Serializable` object at a lifecycle event |
-| `catchSerializableWithLifecycleEvent<T> { }` | Same, using type's qualified name as key |
+| `catchSerializableWithLifecycleEvent<T> { }` | Same, using `serializableKeyOf<T>()` as key |
 | `consumeSerializableWithLifecycleEvent(key, ...) { }` | Catch and always consume a `@Serializable` object at a lifecycle event |
-| `consumeSerializableWithLifecycleEvent<T> { }` | Same, using type's qualified name as key |
+| `consumeSerializableWithLifecycleEvent<T> { }` | Same, using `serializableKeyOf<T>()` as key |
 
 ## Requirements
 

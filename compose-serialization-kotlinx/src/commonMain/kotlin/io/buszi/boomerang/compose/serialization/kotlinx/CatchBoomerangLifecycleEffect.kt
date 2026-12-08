@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
 import io.buszi.boomerang.compose.CatchBoomerangLifecycleEffect
 import io.buszi.boomerang.serialization.kotlinx.kotlinxSerializationBoomerangCatcher
+import io.buszi.boomerang.serialization.kotlinx.serializableKeyOf
 import kotlinx.serialization.Serializable
 
 /**
@@ -60,7 +61,7 @@ inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEffect(
 /**
  * A Composable effect that catches serializable objects of type [T] at a specific lifecycle event.
  * 
- * This overload automatically uses the qualified name of type [T] as the key.
+ * This overload automatically uses [serializableKeyOf] for [T] as the key.
  * The catcher function returns a boolean indicating whether the object was successfully handled.
  *
  * @param T The type of serializable object to catch
@@ -73,7 +74,7 @@ inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
     crossinline catcher: (T) -> Boolean,
 ) {
     CatchSerializableLifecycleEffect(
-        key = requireNotNull(T::class.qualifiedName),
+        key = serializableKeyOf<T>(),
         lifecycleEvent = lifecycleEvent,
         catcher = catcher,
     )
@@ -82,7 +83,7 @@ inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
 /**
  * A Composable effect that consumes serializable objects of type [T] at a specific lifecycle event.
  * 
- * This overload automatically uses the qualified name of type [T] as the key and is similar to 
+ * This overload automatically uses [serializableKeyOf] for [T] as the key and is similar to 
  * [CatchSerializableLifecycleEffect] but automatically returns true after the catcher function is called,
  * indicating that the object was successfully handled.
  *
@@ -96,7 +97,7 @@ inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEffect(
     crossinline catcher: (T) -> Unit,
 ) {
     ConsumeSerializableLifecycleEffect(
-        key = requireNotNull(T::class.qualifiedName),
+        key = serializableKeyOf<T>(),
         lifecycleEvent = lifecycleEvent,
         catcher = catcher,
     )
