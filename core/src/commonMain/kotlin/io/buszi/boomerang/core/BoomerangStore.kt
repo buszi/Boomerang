@@ -25,6 +25,8 @@ public interface BoomerangStore {
     /**
      * Stores a Boomerang value with the given key.
      *
+     * The store keeps [value] itself, not a copy, so don't change it after storing it.
+     *
      * @param key The key to store the value with
      * @param value The Boomerang value to store
      */

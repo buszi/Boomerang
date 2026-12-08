@@ -51,6 +51,12 @@ Instances are created through `BoomerangFactory` (an `expect object`) via `build
 `emptyBoomerang()` and `boomerangOf(...)`. Android-only extras (`putParcelable`, `putJavaSerializable`,
 `putBundle`, `toBundle`, `Bundle.toBoomerang`) are extensions in `core/src/androidMain` that cast to `AndroidBoomerang`.
 
+Values are kept **by reference** on every platform: the store holds the `Boomerang` it was given, and a `Boomerang`
+holds nested `Boomerang`s and `ByteArray`s as they are (a `Bundle` doesn't copy either). Lists are copied, their
+elements aren't. Copies only happen when the platform saves state (Android parcels the `Bundle`). Users are told not
+to change values after storing them (`core/MODULE.md`, KDoc). Keep it consistent: don't add defensive copies on one
+platform only.
+
 ### `BoomerangStore`: where results wait
 
 ```kotlin

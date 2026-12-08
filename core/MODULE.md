@@ -150,6 +150,24 @@ viewModelScope.launch {
 }
 ```
 
+## Stored values are not copied
+
+The store keeps the `Boomerang` you give it, not a copy, and a `Boomerang` keeps the nested `Boomerang`s and
+`ByteArray`s you put in it. This is the same on every platform, Android included: a `Bundle` doesn't copy either.
+Values are only copied when the platform really saves state, for example for process death on Android.
+
+So **don't change a value after storing it**. The screen that catches it would see the change:
+
+```kotlin
+val result = boomerangOf("count" to 1)
+store.storeValue("result", result)
+result.putInt("count", 2) // the stored value now says 2 as well
+```
+
+Build a new `Boomerang` for each result instead (`boomerangOf`, `buildBoomerang`), and don't reuse `ByteArray`s you
+have stored. Values stored with `kotlinx.serialization` (the `serialization-kotlinx` module) are encoded when you
+store them, so later changes to your object don't affect them.
+
 ## Logging
 
 Optional logging for debugging store operations:

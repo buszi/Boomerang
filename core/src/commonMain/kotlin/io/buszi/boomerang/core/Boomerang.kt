@@ -110,6 +110,8 @@ public interface Boomerang {
      * Stores a Boomerang instance with the given key.
      * This allows for nested data structures.
      *
+     * Stores [boomerang] itself, not a copy, so don't change it afterwards.
+     *
      * @param key The key to store the Boomerang under
      * @param boomerang The Boomerang instance to store
      */
@@ -126,6 +128,8 @@ public interface Boomerang {
     /**
      * Stores a list of Boomerang instances with the given key.
      * This allows for storing collections of nested data structures.
+     *
+     * Copies the list, but not the [Boomerang]s in it, so don't change them afterwards.
      *
      * @param key The key to store the list under
      * @param boomerangs The list of Boomerang instances to store
@@ -158,6 +162,8 @@ public interface Boomerang {
 
     /**
      * Stores a ByteArray value with the given key.
+     *
+     * Stores the array itself, not a copy, so don't change it afterwards.
      *
      * @param key The key to store the value under
      * @param value The ByteArray value to store

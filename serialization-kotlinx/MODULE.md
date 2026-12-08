@@ -71,6 +71,10 @@ val pref: UserPreference? = store.getSerializable("user_preferences")
 val pref: UserPreference? = store.getSerializable() // type-based key
 ```
 
+`storeValue` encodes the object when you call it, so the store holds a snapshot: changing the object afterwards
+(for example a mutable property) doesn't change what the other screen receives. Each `getSerializable` call decodes
+a new object.
+
 ### The type-based key
 
 The keyless functions all use the same key, `serializableKeyOf<T>()`:
