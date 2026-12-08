@@ -1,51 +1,34 @@
 package io.buszi.boomerang.convention
 
-import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.plugins.ExtensionAware
-import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
-@Suppress("UnstableApiUsage")
+/** Library module for Android, iOS and Desktop. */
 class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
 
-    override fun apply(target: Project) = with(target) {
-        with(pluginManager) {
-            apply(libs.findPlugin("kotlin-multiplatform"))
-            apply(libs.findPlugin("android-library-multiplatform"))
+    override fun apply(target: Project): Unit = with(target) {
+        pluginManager.apply(libs.findPlugin("kotlin-multiplatform"))
+        val kotlin = extensions.getByType<KotlinMultiplatformExtension>()
+
+        configureLibrary(kotlin) {
+            // Runs commonTest on the JVM against the real Android implementations, using Robolectric
+            withHostTest { isIncludeAndroidResources = true }
         }
 
-        extensions.configure<KotlinMultiplatformExtension> {
-            targetConsumerKotlinVersion(this, compilerOptions)
-
-            (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
-                compilations.configureEach {
-                    compileTaskProvider.configure {
-                        (this as KotlinJvmCompile).compilerOptions.jvmTarget.set(JVM_TARGET)
-                    }
-                }
-                compileSdk { catalogCompileSdk(libs) }
-                minSdk = libs.findVersionInt("minSdk")
-
-                // Runs commonTest on the JVM against the real Android implementations, using Robolectric
-                withHostTest { isIncludeAndroidResources = true }
+        kotlin.sourceSets.matching { it.name == "androidHostTest" }.configureEach {
+            dependencies {
+                implementation(libs.findLibrary("junit").get())
+                implementation(libs.findLibrary("robolectric").get())
             }
-
-            sourceSets.matching { it.name == "androidHostTest" }.configureEach {
-                dependencies {
-                    implementation(libs.findLibrary("junit").get())
-                    implementation(libs.findLibrary("robolectric").get())
-                }
-            }
-
-            jvm("desktop")
-
-            applyDefaultHierarchyTemplate()
-            iosX64()
-            iosArm64()
-            iosSimulatorArm64()
         }
+
+        kotlin.jvm("desktop")
+
+        kotlin.applyDefaultHierarchyTemplate()
+        kotlin.iosX64()
+        kotlin.iosArm64()
+        kotlin.iosSimulatorArm64()
     }
 }

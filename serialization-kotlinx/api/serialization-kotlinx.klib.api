@@ -1,0 +1,46 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <Boomerang:serialization-kotlinx>
+open class io.buszi.boomerang.serialization.kotlinx/BoomerangFormat { // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat|null[0]
+    constructor <init>(kotlinx.serialization.modules/SerializersModule = ...) // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.<init>|<init>(kotlinx.serialization.modules.SerializersModule){}[0]
+
+    final val serializersModule // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.serializersModule|{}serializersModule[0]
+        final fun <get-serializersModule>(): kotlinx.serialization.modules/SerializersModule // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.serializersModule.<get-serializersModule>|<get-serializersModule>(){}[0]
+
+    final fun <#A1: kotlin/Any?> deserialize(kotlinx.serialization/DeserializationStrategy<#A1>, io.buszi.boomerang.core/Boomerang): #A1 // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.deserialize|deserialize(kotlinx.serialization.DeserializationStrategy<0:0>;io.buszi.boomerang.core.Boomerang){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> serialize(kotlinx.serialization/SerializationStrategy<#A1>, #A1): io.buszi.boomerang.core/Boomerang // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.serialize|serialize(kotlinx.serialization.SerializationStrategy<0:0>;0:0){0§<kotlin.Any?>}[0]
+    final inline fun <#A1: reified kotlin/Any> deserialize(io.buszi.boomerang.core/Boomerang): #A1 // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.deserialize|deserialize(io.buszi.boomerang.core.Boomerang){0§<kotlin.Any>}[0]
+    final inline fun <#A1: reified kotlin/Any> serialize(#A1): io.buszi.boomerang.core/Boomerang // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.serialize|serialize(0:0){0§<kotlin.Any>}[0]
+
+    final object Companion : io.buszi.boomerang.serialization.kotlinx/BoomerangFormat { // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion|null[0]
+        final fun invoke(kotlin/Function1<io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion.Builder, kotlin/Unit>): io.buszi.boomerang.serialization.kotlinx/BoomerangFormat // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion.invoke|invoke(kotlin.Function1<io.buszi.boomerang.serialization.kotlinx.BoomerangFormat.Companion.Builder,kotlin.Unit>){}[0]
+
+        final class Builder { // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion.Builder|null[0]
+            constructor <init>() // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion.Builder.<init>|<init>(){}[0]
+
+            final var serializersModule // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion.Builder.serializersModule|{}serializersModule[0]
+                final fun <get-serializersModule>(): kotlinx.serialization.modules/SerializersModule // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion.Builder.serializersModule.<get-serializersModule>|<get-serializersModule>(){}[0]
+                final fun <set-serializersModule>(kotlinx.serialization.modules/SerializersModule) // io.buszi.boomerang.serialization.kotlinx/BoomerangFormat.Companion.Builder.serializersModule.<set-serializersModule>|<set-serializersModule>(kotlinx.serialization.modules.SerializersModule){}[0]
+        }
+    }
+}
+
+final var io.buszi.boomerang.serialization.kotlinx/format // io.buszi.boomerang.serialization.kotlinx/format|@io.buszi.boomerang.core.BoomerangConfig{}format[0]
+    final fun (io.buszi.boomerang.core/BoomerangConfig).<get-format>(): io.buszi.boomerang.serialization.kotlinx/BoomerangFormat // io.buszi.boomerang.serialization.kotlinx/format.<get-format>|<get-format>@io.buszi.boomerang.core.BoomerangConfig(){}[0]
+    final fun (io.buszi.boomerang.core/BoomerangConfig).<set-format>(io.buszi.boomerang.serialization.kotlinx/BoomerangFormat) // io.buszi.boomerang.serialization.kotlinx/format.<set-format>|<set-format>@io.buszi.boomerang.core.BoomerangConfig(io.buszi.boomerang.serialization.kotlinx.BoomerangFormat){}[0]
+
+final fun <#A: kotlin/Any> (io.buszi.boomerang.serialization.kotlinx/BoomerangFormat).io.buszi.boomerang.serialization.kotlinx/deserializeOrNull(kotlinx.serialization/DeserializationStrategy<#A>, io.buszi.boomerang.core/Boomerang): #A? // io.buszi.boomerang.serialization.kotlinx/deserializeOrNull|deserializeOrNull@io.buszi.boomerang.serialization.kotlinx.BoomerangFormat(kotlinx.serialization.DeserializationStrategy<0:0>;io.buszi.boomerang.core.Boomerang){0§<kotlin.Any>}[0]
+final fun io.buszi.boomerang.serialization.kotlinx/serializableKeyOf(kotlinx.serialization.descriptors/SerialDescriptor): kotlin/String // io.buszi.boomerang.serialization.kotlinx/serializableKeyOf|serializableKeyOf(kotlinx.serialization.descriptors.SerialDescriptor){}[0]
+final inline fun <#A: reified kotlin/Any> (io.buszi.boomerang.core/Boomerang).io.buszi.boomerang.serialization.kotlinx/getSerializable(kotlin/String): #A? // io.buszi.boomerang.serialization.kotlinx/getSerializable|getSerializable@io.buszi.boomerang.core.Boomerang(kotlin.String){0§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> (io.buszi.boomerang.core/Boomerang).io.buszi.boomerang.serialization.kotlinx/putSerializable(kotlin/String, #A) // io.buszi.boomerang.serialization.kotlinx/putSerializable|putSerializable@io.buszi.boomerang.core.Boomerang(kotlin.String;0:0){0§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> (io.buszi.boomerang.core/BoomerangStore).io.buszi.boomerang.serialization.kotlinx/getSerializable(): #A? // io.buszi.boomerang.serialization.kotlinx/getSerializable|getSerializable@io.buszi.boomerang.core.BoomerangStore(){0§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> (io.buszi.boomerang.core/BoomerangStore).io.buszi.boomerang.serialization.kotlinx/getSerializable(kotlin/String): #A? // io.buszi.boomerang.serialization.kotlinx/getSerializable|getSerializable@io.buszi.boomerang.core.BoomerangStore(kotlin.String){0§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> (io.buszi.boomerang.core/BoomerangStore).io.buszi.boomerang.serialization.kotlinx/storeValue(#A) // io.buszi.boomerang.serialization.kotlinx/storeValue|storeValue@io.buszi.boomerang.core.BoomerangStore(0:0){0§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> (io.buszi.boomerang.core/BoomerangStore).io.buszi.boomerang.serialization.kotlinx/storeValue(kotlin/String, #A) // io.buszi.boomerang.serialization.kotlinx/storeValue|storeValue@io.buszi.boomerang.core.BoomerangStore(kotlin.String;0:0){0§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> io.buszi.boomerang.serialization.kotlinx/kotlinxSerializationBoomerangCatcher(crossinline kotlin/Function1<#A, kotlin/Boolean>): io.buszi.boomerang.core/BoomerangCatcher // io.buszi.boomerang.serialization.kotlinx/kotlinxSerializationBoomerangCatcher|kotlinxSerializationBoomerangCatcher(kotlin.Function1<0:0,kotlin.Boolean>){0§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> io.buszi.boomerang.serialization.kotlinx/serializableKeyOf(): kotlin/String // io.buszi.boomerang.serialization.kotlinx/serializableKeyOf|serializableKeyOf(){0§<kotlin.Any>}[0]

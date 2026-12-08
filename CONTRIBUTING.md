@@ -63,6 +63,8 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 - **No platform types in `commonMain`.** Use `expect`/`actual` or platform-specific extensions. See the design rules in
   [Architecture](documentation/ARCHITECTURE.md#design-rules).
 - **Keep the public API stable.** Users implement the core interfaces, so a new abstract member is a breaking change.
+  Each library has its public API dumped in `<module>/api/`; `./gradlew check` fails when the code no longer matches.
+  If the change is intended, run `./gradlew updateKotlinAbi` and commit the dumps, so reviewers see the API diff.
 - **Logging**: library code logs only through `BoomerangConfig.logger?.log(tag, message)`, which does nothing when logging is off.
 - **No version numbers in module docs.** They use `<version>`. The version only appears in `gradle.properties` and the README.
 
@@ -73,6 +75,7 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 - [ ] `allTests` passes on a Mac if you changed `iosMain`, `expect`/`actual` code or serialization
 - [ ] `./gradlew :androidApp:connectedAndroidTest` passes if you changed `compose`, `fragment` or lifecycle behaviour
 - [ ] New or bumped dependencies follow [Dependencies](documentation/DEPENDENCIES.md)
+- [ ] `./gradlew checkKotlinAbi` passes. If you changed the public API on purpose, the updated `api/` dumps are committed
 - [ ] KDoc is updated for changed public API
 - [ ] The relevant `MODULE.md` and the README are updated if usage changed
 - [ ] The guides in `documentation/` are updated if you changed something they describe

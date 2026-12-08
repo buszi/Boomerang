@@ -4,12 +4,16 @@ plugins {
     alias(libs.plugins.vanniktech.publish)
 }
 
-android {
-    namespace = "io.buszi.boomerang.fragment.serialization.kotlinx"
-}
+kotlin {
+    android {
+        namespace = "io.buszi.boomerang.fragment.serialization.kotlinx"
+    }
 
-dependencies {
-    api(projects.core)
-    api(projects.fragment)
-    api(projects.serializationKotlinx)
+    sourceSets {
+        androidMain.dependencies {
+            api(projects.core)
+            api(projects.fragment)
+            api(projects.serializationKotlinx)
+        }
+    }
 }

@@ -4,11 +4,15 @@ plugins {
     alias(libs.plugins.vanniktech.publish)
 }
 
-android {
-    namespace = "io.buszi.boomerang.fragment"
-}
+kotlin {
+    android {
+        namespace = "io.buszi.boomerang.fragment"
+    }
 
-dependencies {
-    api(projects.core)
-    api(libs.androidx.fragment)
+    sourceSets {
+        androidMain.dependencies {
+            api(projects.core)
+            api(libs.androidx.fragment)
+        }
+    }
 }

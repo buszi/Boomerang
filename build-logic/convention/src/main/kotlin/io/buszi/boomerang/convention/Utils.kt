@@ -1,18 +1,24 @@
 package io.buszi.boomerang.convention
 
 import com.android.build.api.dsl.CompileSdkSpec
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.plugins.PluginManager
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.provider.Provider
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.plugin.use.PluginDependency
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import java.util.Optional
 
 val JDK_VERSION = JavaVersion.VERSION_17
@@ -48,4 +54,39 @@ fun Project.targetConsumerKotlinVersion(kotlin: KotlinProjectExtension, compiler
 fun CompileSdkSpec.catalogCompileSdk(libs: VersionCatalog) {
     val (major, minor) = libs.findVersionString("compileSdk").split('.').map(String::toInt).let { it[0] to it.getOrNull(1) }
     version = release(major) { minorApiLevel = minor }
+}
+
+/**
+ * Tracks the public API in `<module>/api/` dumps, which are committed. `check` fails when the API differs from
+ * the dump; `updateKotlinAbi` rewrites it after an intended change.
+ */
+@OptIn(ExperimentalAbiValidation::class)
+fun Project.enableAbiValidation(kotlin: KotlinProjectExtension) {
+    kotlin.abiValidation {
+        // Set explicitly: AGP's built-in Kotlin (Android-only modules) leaves it without a default
+        referenceDumpDir.set(layout.projectDirectory.dir("api"))
+    }
+}
+
+/**
+ * Common setup of a published Kotlin Multiplatform library: the Android target (`kotlin { android { } }`),
+ * consumer Kotlin version and ABI validation. Other targets are added by the calling plugin.
+ */
+fun Project.configureLibrary(kotlin: KotlinMultiplatformExtension, android: KotlinMultiplatformAndroidLibraryTarget.() -> Unit = {}) {
+    // kotlin-multiplatform is applied by the caller, which needs its extension to call this
+    pluginManager.apply(libs.findPlugin("android-library-multiplatform"))
+
+    targetConsumerKotlinVersion(kotlin, kotlin.compilerOptions)
+    enableAbiValidation(kotlin)
+
+    (kotlin as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
+        compilations.configureEach {
+            compileTaskProvider.configure {
+                (this as KotlinJvmCompile).compilerOptions.jvmTarget.set(JVM_TARGET)
+            }
+        }
+        compileSdk { catalogCompileSdk(libs) }
+        minSdk = libs.findVersionInt("minSdk")
+        android()
+    }
 }

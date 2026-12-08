@@ -1,0 +1,22 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <Boomerang:compose>
+final object io.buszi.boomerang.compose/LocalBoomerangStore { // io.buszi.boomerang.compose/LocalBoomerangStore|null[0]
+    final val current // io.buszi.boomerang.compose/LocalBoomerangStore.current|{}current[0]
+        final fun <get-current>(androidx.compose.runtime/Composer?, kotlin/Int): io.buszi.boomerang.core/BoomerangStore // io.buszi.boomerang.compose/LocalBoomerangStore.current.<get-current>|<get-current>(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+}
+
+final val io.buszi.boomerang.compose/io_buszi_boomerang_compose_LocalBoomerangStore$stableprop // io.buszi.boomerang.compose/io_buszi_boomerang_compose_LocalBoomerangStore$stableprop|#static{}io_buszi_boomerang_compose_LocalBoomerangStore$stableprop[0]
+
+final fun <#A: io.buszi.boomerang.core/BoomerangStore> io.buszi.boomerang.compose/CompositionHostedBoomerangStoreScope(kotlin/Function0<#A>, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // io.buszi.boomerang.compose/CompositionHostedBoomerangStoreScope|CompositionHostedBoomerangStoreScope(kotlin.Function0<0:0>;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){0§<io.buszi.boomerang.core.BoomerangStore>}[0]
+final fun <#A: io.buszi.boomerang.core/BoomerangStore> io.buszi.boomerang.compose/rememberBoomerangStore(kotlin/Function0<#A>, androidx.compose.runtime/Composer?, kotlin/Int): #A // io.buszi.boomerang.compose/rememberBoomerangStore|rememberBoomerangStore(kotlin.Function0<0:0>;androidx.compose.runtime.Composer?;kotlin.Int){0§<io.buszi.boomerang.core.BoomerangStore>}[0]
+final fun io.buszi.boomerang.compose/CatchBoomerangLifecycleEffect(kotlin/String, androidx.lifecycle/Lifecycle.Event?, io.buszi.boomerang.core/BoomerangCatcher, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.buszi.boomerang.compose/CatchBoomerangLifecycleEffect|CatchBoomerangLifecycleEffect(kotlin.String;androidx.lifecycle.Lifecycle.Event?;io.buszi.boomerang.core.BoomerangCatcher;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.buszi.boomerang.compose/CompositionHostedDefaultBoomerangStoreScope(kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // io.buszi.boomerang.compose/CompositionHostedDefaultBoomerangStoreScope|CompositionHostedDefaultBoomerangStoreScope(kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.buszi.boomerang.compose/io_buszi_boomerang_compose_LocalBoomerangStore$stableprop_getter(): kotlin/Int // io.buszi.boomerang.compose/io_buszi_boomerang_compose_LocalBoomerangStore$stableprop_getter|io_buszi_boomerang_compose_LocalBoomerangStore$stableprop_getter(){}[0]
+final inline fun io.buszi.boomerang.compose/CatchEventBoomerangLifecycleEffect(kotlin/String, androidx.lifecycle/Lifecycle.Event?, crossinline kotlin/Function0<kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.buszi.boomerang.compose/CatchEventBoomerangLifecycleEffect|CatchEventBoomerangLifecycleEffect(kotlin.String;androidx.lifecycle.Lifecycle.Event?;kotlin.Function0<kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final inline fun io.buszi.boomerang.compose/ConsumeBoomerangLifecycleEffect(kotlin/String, androidx.lifecycle/Lifecycle.Event?, crossinline kotlin/Function1<io.buszi.boomerang.core/Boomerang, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.buszi.boomerang.compose/ConsumeBoomerangLifecycleEffect|ConsumeBoomerangLifecycleEffect(kotlin.String;androidx.lifecycle.Lifecycle.Event?;kotlin.Function1<io.buszi.boomerang.core.Boomerang,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

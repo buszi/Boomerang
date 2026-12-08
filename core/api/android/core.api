@@ -1,0 +1,209 @@
+public final class io/buszi/boomerang/core/AndroidBoomerang : io/buszi/boomerang/core/Boomerang {
+	public fun <init> ()V
+	public fun <init> (Landroid/os/Bundle;)V
+	public synthetic fun <init> (Landroid/os/Bundle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun clear ()V
+	public fun contains (Ljava/lang/String;)Z
+	public fun getBoolean (Ljava/lang/String;)Ljava/lang/Boolean;
+	public fun getBoomerang (Ljava/lang/String;)Lio/buszi/boomerang/core/Boomerang;
+	public fun getBoomerangsList (Ljava/lang/String;)Ljava/util/List;
+	public final fun getBundle ()Landroid/os/Bundle;
+	public fun getByte (Ljava/lang/String;)Ljava/lang/Byte;
+	public fun getByteArray (Ljava/lang/String;)[B
+	public fun getChar (Ljava/lang/String;)Ljava/lang/Character;
+	public fun getDouble (Ljava/lang/String;)Ljava/lang/Double;
+	public fun getFloat (Ljava/lang/String;)Ljava/lang/Float;
+	public fun getInt (Ljava/lang/String;)Ljava/lang/Integer;
+	public fun getKeys ()Ljava/util/Set;
+	public fun getLong (Ljava/lang/String;)Ljava/lang/Long;
+	public fun getShort (Ljava/lang/String;)Ljava/lang/Short;
+	public fun getString (Ljava/lang/String;)Ljava/lang/String;
+	public fun putBoolean (Ljava/lang/String;Z)V
+	public fun putBoomerang (Ljava/lang/String;Lio/buszi/boomerang/core/Boomerang;)V
+	public fun putBoomerangsList (Ljava/lang/String;Ljava/util/List;)V
+	public fun putByte (Ljava/lang/String;B)V
+	public fun putByteArray (Ljava/lang/String;[B)V
+	public fun putChar (Ljava/lang/String;C)V
+	public fun putDouble (Ljava/lang/String;D)V
+	public fun putFloat (Ljava/lang/String;F)V
+	public fun putInt (Ljava/lang/String;I)V
+	public fun putLong (Ljava/lang/String;J)V
+	public fun putShort (Ljava/lang/String;S)V
+	public fun putString (Ljava/lang/String;Ljava/lang/String;)V
+	public fun remove (Ljava/lang/String;)V
+}
+
+public final class io/buszi/boomerang/core/AndroidBoomerangLogger : io/buszi/boomerang/core/BoomerangLogger {
+	public fun <init> ()V
+	public fun <init> (Lio/buszi/boomerang/core/LogLevel;)V
+	public synthetic fun <init> (Lio/buszi/boomerang/core/LogLevel;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun log (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class io/buszi/boomerang/core/AndroidExtensionsKt {
+	public static final fun getBundle (Lio/buszi/boomerang/core/Boomerang;Ljava/lang/String;)Landroid/os/Bundle;
+	public static final fun putBundle (Lio/buszi/boomerang/core/Boomerang;Ljava/lang/String;Landroid/os/Bundle;)V
+	public static final fun putJavaSerializable (Lio/buszi/boomerang/core/Boomerang;Ljava/lang/String;Ljava/io/Serializable;)V
+	public static final fun putParcelable (Lio/buszi/boomerang/core/Boomerang;Ljava/lang/String;Landroid/os/Parcelable;)V
+	public static final fun storeValue (Lio/buszi/boomerang/core/BoomerangStore;Ljava/lang/String;Landroid/os/Bundle;)V
+	public static final fun toBoomerang (Landroid/os/Bundle;)Lio/buszi/boomerang/core/AndroidBoomerang;
+	public static final fun toBundle (Lio/buszi/boomerang/core/Boomerang;)Landroid/os/Bundle;
+}
+
+public abstract interface class io/buszi/boomerang/core/Boomerang {
+	public abstract fun clear ()V
+	public abstract fun contains (Ljava/lang/String;)Z
+	public abstract fun getBoolean (Ljava/lang/String;)Ljava/lang/Boolean;
+	public abstract fun getBoomerang (Ljava/lang/String;)Lio/buszi/boomerang/core/Boomerang;
+	public abstract fun getBoomerangsList (Ljava/lang/String;)Ljava/util/List;
+	public abstract fun getByte (Ljava/lang/String;)Ljava/lang/Byte;
+	public abstract fun getByteArray (Ljava/lang/String;)[B
+	public abstract fun getChar (Ljava/lang/String;)Ljava/lang/Character;
+	public abstract fun getDouble (Ljava/lang/String;)Ljava/lang/Double;
+	public abstract fun getFloat (Ljava/lang/String;)Ljava/lang/Float;
+	public abstract fun getInt (Ljava/lang/String;)Ljava/lang/Integer;
+	public abstract fun getKeys ()Ljava/util/Set;
+	public abstract fun getLong (Ljava/lang/String;)Ljava/lang/Long;
+	public abstract fun getShort (Ljava/lang/String;)Ljava/lang/Short;
+	public abstract fun getString (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun putBoolean (Ljava/lang/String;Z)V
+	public abstract fun putBoomerang (Ljava/lang/String;Lio/buszi/boomerang/core/Boomerang;)V
+	public abstract fun putBoomerangsList (Ljava/lang/String;Ljava/util/List;)V
+	public abstract fun putByte (Ljava/lang/String;B)V
+	public abstract fun putByteArray (Ljava/lang/String;[B)V
+	public abstract fun putChar (Ljava/lang/String;C)V
+	public abstract fun putDouble (Ljava/lang/String;D)V
+	public abstract fun putFloat (Ljava/lang/String;F)V
+	public abstract fun putInt (Ljava/lang/String;I)V
+	public abstract fun putLong (Ljava/lang/String;J)V
+	public abstract fun putShort (Ljava/lang/String;S)V
+	public abstract fun putString (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun remove (Ljava/lang/String;)V
+}
+
+public abstract interface class io/buszi/boomerang/core/BoomerangCatcher {
+	public abstract fun tryCatch (Lio/buszi/boomerang/core/Boomerang;)Z
+}
+
+public final class io/buszi/boomerang/core/BoomerangConfig {
+	public static final field INSTANCE Lio/buszi/boomerang/core/BoomerangConfig;
+	public final fun getLogger ()Lio/buszi/boomerang/core/BoomerangLogger;
+	public final fun invoke (Lkotlin/jvm/functions/Function1;)V
+	public final fun setLogger (Lio/buszi/boomerang/core/BoomerangLogger;)V
+}
+
+public final class io/buszi/boomerang/core/BoomerangFactory {
+	public static final field INSTANCE Lio/buszi/boomerang/core/BoomerangFactory;
+	public final fun create ()Lio/buszi/boomerang/core/Boomerang;
+}
+
+public final class io/buszi/boomerang/core/BoomerangKt {
+	public static final fun buildBoomerang (Lkotlin/jvm/functions/Function1;)Lio/buszi/boomerang/core/Boomerang;
+	public static final fun emptyBoomerang ()Lio/buszi/boomerang/core/Boomerang;
+}
+
+public abstract interface class io/buszi/boomerang/core/BoomerangLogger {
+	public static final field Companion Lio/buszi/boomerang/core/BoomerangLogger$Companion;
+	public abstract fun log (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class io/buszi/boomerang/core/BoomerangLogger$Companion {
+	public final fun getPRINT_LOGGER ()Lio/buszi/boomerang/core/BoomerangLogger;
+}
+
+public final class io/buszi/boomerang/core/BoomerangOf_androidKt {
+	public static final fun boomerangOf ([Lkotlin/Pair;)Lio/buszi/boomerang/core/Boomerang;
+}
+
+public abstract interface class io/buszi/boomerang/core/BoomerangStore {
+	public static final field Companion Lio/buszi/boomerang/core/BoomerangStore$Companion;
+	public static final field EVENT_KEY Ljava/lang/String;
+	public abstract fun dropValue (Ljava/lang/String;)V
+	public abstract fun getValue (Ljava/lang/String;)Lio/buszi/boomerang/core/Boomerang;
+	public abstract fun packState ()Lio/buszi/boomerang/core/Boomerang;
+	public abstract fun restoreState (Lio/buszi/boomerang/core/Boomerang;)V
+	public abstract fun storeEvent (Ljava/lang/String;)V
+	public abstract fun storeValue (Ljava/lang/String;Lio/buszi/boomerang/core/Boomerang;)V
+	public fun tryConsumeValue (Ljava/lang/String;Lio/buszi/boomerang/core/BoomerangCatcher;)V
+}
+
+public final class io/buszi/boomerang/core/BoomerangStore$Companion {
+	public static final field EVENT_KEY Ljava/lang/String;
+}
+
+public final class io/buszi/boomerang/core/BoomerangStore$DefaultImpls {
+	public static fun tryConsumeValue (Lio/buszi/boomerang/core/BoomerangStore;Ljava/lang/String;Lio/buszi/boomerang/core/BoomerangCatcher;)V
+}
+
+public abstract interface class io/buszi/boomerang/core/BoomerangStoreHost {
+	public abstract fun getBoomerangStore ()Lio/buszi/boomerang/core/BoomerangStore;
+	public abstract fun setBoomerangStore (Lio/buszi/boomerang/core/BoomerangStore;)V
+}
+
+public class io/buszi/boomerang/core/DefaultBoomerangStore : io/buszi/boomerang/core/BoomerangStore {
+	public fun <init> ()V
+	public fun dropValue (Ljava/lang/String;)V
+	protected final fun getStore ()Ljava/util/Map;
+	public fun getValue (Ljava/lang/String;)Lio/buszi/boomerang/core/Boomerang;
+	public fun packState ()Lio/buszi/boomerang/core/Boomerang;
+	public fun restoreState (Lio/buszi/boomerang/core/Boomerang;)V
+	public fun storeEvent (Ljava/lang/String;)V
+	public fun storeValue (Ljava/lang/String;Lio/buszi/boomerang/core/Boomerang;)V
+	public fun tryConsumeValue (Ljava/lang/String;Lio/buszi/boomerang/core/BoomerangCatcher;)V
+}
+
+public final class io/buszi/boomerang/core/EventBoomerangCatcherKt {
+	public static final fun eventBoomerangCatcher (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Lio/buszi/boomerang/core/BoomerangCatcher;
+}
+
+public final class io/buszi/boomerang/core/ExtensionsKt {
+	public static final fun storeValue (Lio/buszi/boomerang/core/BoomerangStore;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class io/buszi/boomerang/core/LogLevel : java/lang/Enum {
+	public static final field DEBUG Lio/buszi/boomerang/core/LogLevel;
+	public static final field ERROR Lio/buszi/boomerang/core/LogLevel;
+	public static final field INFO Lio/buszi/boomerang/core/LogLevel;
+	public static final field VERBOSE Lio/buszi/boomerang/core/LogLevel;
+	public static final field WARN Lio/buszi/boomerang/core/LogLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/buszi/boomerang/core/LogLevel;
+	public static fun values ()[Lio/buszi/boomerang/core/LogLevel;
+}
+
+public final class io/buszi/boomerang/core/MapBoomerang : io/buszi/boomerang/core/Boomerang {
+	public fun <init> ()V
+	public fun clear ()V
+	public fun contains (Ljava/lang/String;)Z
+	public fun getBoolean (Ljava/lang/String;)Ljava/lang/Boolean;
+	public fun getBoomerang (Ljava/lang/String;)Lio/buszi/boomerang/core/Boomerang;
+	public fun getBoomerangsList (Ljava/lang/String;)Ljava/util/List;
+	public fun getByte (Ljava/lang/String;)Ljava/lang/Byte;
+	public fun getByteArray (Ljava/lang/String;)[B
+	public fun getChar (Ljava/lang/String;)Ljava/lang/Character;
+	public fun getDouble (Ljava/lang/String;)Ljava/lang/Double;
+	public fun getFloat (Ljava/lang/String;)Ljava/lang/Float;
+	public fun getInt (Ljava/lang/String;)Ljava/lang/Integer;
+	public fun getKeys ()Ljava/util/Set;
+	public fun getLong (Ljava/lang/String;)Ljava/lang/Long;
+	public fun getShort (Ljava/lang/String;)Ljava/lang/Short;
+	public fun getString (Ljava/lang/String;)Ljava/lang/String;
+	public fun putBoolean (Ljava/lang/String;Z)V
+	public fun putBoomerang (Ljava/lang/String;Lio/buszi/boomerang/core/Boomerang;)V
+	public fun putBoomerangsList (Ljava/lang/String;Ljava/util/List;)V
+	public fun putByte (Ljava/lang/String;B)V
+	public fun putByteArray (Ljava/lang/String;[B)V
+	public fun putChar (Ljava/lang/String;C)V
+	public fun putDouble (Ljava/lang/String;D)V
+	public fun putFloat (Ljava/lang/String;F)V
+	public fun putInt (Ljava/lang/String;I)V
+	public fun putLong (Ljava/lang/String;J)V
+	public fun putShort (Ljava/lang/String;S)V
+	public fun putString (Ljava/lang/String;Ljava/lang/String;)V
+	public fun remove (Ljava/lang/String;)V
+}
+
+public final class io/buszi/boomerang/core/UtilKt {
+	public static final fun assertValidForBoomerangCatcher (Landroidx/lifecycle/Lifecycle$Event;)V
+}
+

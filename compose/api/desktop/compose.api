@@ -1,0 +1,21 @@
+public final class io/buszi/boomerang/compose/CatchBoomerangLifecycleEffectKt {
+	public static final fun CatchBoomerangLifecycleEffect (Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lio/buszi/boomerang/core/BoomerangCatcher;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CatchEventBoomerangLifecycleEffect (Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ConsumeBoomerangLifecycleEffect (Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/buszi/boomerang/compose/CompositionHostedBoomerangStoreScopeKt {
+	public static final fun CompositionHostedBoomerangStoreScope (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun CompositionHostedDefaultBoomerangStoreScope (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class io/buszi/boomerang/compose/LocalBoomerangStore {
+	public static final field $stable I
+	public static final field INSTANCE Lio/buszi/boomerang/compose/LocalBoomerangStore;
+	public final fun getCurrent (Landroidx/compose/runtime/Composer;I)Lio/buszi/boomerang/core/BoomerangStore;
+}
+
+public final class io/buszi/boomerang/compose/RememberBoomerangStore_desktopKt {
+	public static final fun rememberBoomerangStore (Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Lio/buszi/boomerang/core/BoomerangStore;
+}
+

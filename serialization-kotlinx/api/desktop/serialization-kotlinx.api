@@ -1,0 +1,33 @@
+public class io/buszi/boomerang/serialization/kotlinx/BoomerangFormat {
+	public static final field Companion Lio/buszi/boomerang/serialization/kotlinx/BoomerangFormat$Companion;
+	public fun <init> ()V
+	public fun <init> (Lkotlinx/serialization/modules/SerializersModule;)V
+	public synthetic fun <init> (Lkotlinx/serialization/modules/SerializersModule;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun deserialize (Lkotlinx/serialization/DeserializationStrategy;Lio/buszi/boomerang/core/Boomerang;)Ljava/lang/Object;
+	public final fun getSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
+	public final fun serialize (Lkotlinx/serialization/SerializationStrategy;Ljava/lang/Object;)Lio/buszi/boomerang/core/Boomerang;
+}
+
+public final class io/buszi/boomerang/serialization/kotlinx/BoomerangFormat$Companion : io/buszi/boomerang/serialization/kotlinx/BoomerangFormat {
+	public final fun invoke (Lkotlin/jvm/functions/Function1;)Lio/buszi/boomerang/serialization/kotlinx/BoomerangFormat;
+}
+
+public final class io/buszi/boomerang/serialization/kotlinx/BoomerangFormat$Companion$Builder {
+	public fun <init> ()V
+	public final fun getSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
+	public final fun setSerializersModule (Lkotlinx/serialization/modules/SerializersModule;)V
+}
+
+public final class io/buszi/boomerang/serialization/kotlinx/BoomerangFormatKt {
+	public static final fun getFormat (Lio/buszi/boomerang/core/BoomerangConfig;)Lio/buszi/boomerang/serialization/kotlinx/BoomerangFormat;
+	public static final fun setFormat (Lio/buszi/boomerang/core/BoomerangConfig;Lio/buszi/boomerang/serialization/kotlinx/BoomerangFormat;)V
+}
+
+public final class io/buszi/boomerang/serialization/kotlinx/KotlinxSerializationBoomerangCatcherKt {
+	public static final fun deserializeOrNull (Lio/buszi/boomerang/serialization/kotlinx/BoomerangFormat;Lkotlinx/serialization/DeserializationStrategy;Lio/buszi/boomerang/core/Boomerang;)Ljava/lang/Object;
+}
+
+public final class io/buszi/boomerang/serialization/kotlinx/SerializableKeyKt {
+	public static final fun serializableKeyOf (Lkotlinx/serialization/descriptors/SerialDescriptor;)Ljava/lang/String;
+}
+

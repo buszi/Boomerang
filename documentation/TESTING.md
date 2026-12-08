@@ -55,8 +55,8 @@ Reports are written to `<module>/build/reports/tests/` (unit tests) and `android
 
 `.github/workflows/android-ui-tests.yml` runs on pushes and pull requests to `main`:
 
-1. `unit-tests`: the Desktop and Android host tests of `core` and `serialization-kotlinx`, and the Android host
-   tests of `compose`, on Ubuntu, JDK 17.
+1. `unit-tests`: the Desktop and Android host tests of `core` and `serialization-kotlinx`, the Android host
+   tests of `compose`, and the public API check (`checkKotlinAbi`), on Ubuntu, JDK 17.
 2. `ui-tests` (only if step 1 passes): `connectedAndroidTest` on an API 29 emulator.
 
 iOS targets are **not** tested in CI. If you change `iosMain` code or anything `expect`/`actual`, run

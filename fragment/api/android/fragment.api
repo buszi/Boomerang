@@ -1,0 +1,18 @@
+public final class io/buszi/boomerang/fragment/CatchBoomerangWithLifecycleEventKt {
+	public static final fun catchBoomerangWithLifecycleEvent (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lio/buszi/boomerang/core/BoomerangCatcher;)V
+	public static final fun catchBoomerangWithLifecycleEvent (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun catchBoomerangWithLifecycleEvent$default (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lio/buszi/boomerang/core/BoomerangCatcher;ILjava/lang/Object;)V
+	public static synthetic fun catchBoomerangWithLifecycleEvent$default (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun catchEventBoomerangWithLifecycleEvent (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun catchEventBoomerangWithLifecycleEvent$default (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+}
+
+public final class io/buszi/boomerang/fragment/FindBoomerangStoreKt {
+	public static final fun findBoomerangStore (Landroidx/fragment/app/Fragment;)Lio/buszi/boomerang/core/BoomerangStore;
+}
+
+public final class io/buszi/boomerang/fragment/HostedDefaultBoomerangStoreStateRestorationKt {
+	public static final fun createOrRestoreDefaultBoomerangStore (Lio/buszi/boomerang/core/BoomerangStoreHost;Landroid/os/Bundle;)V
+	public static final fun saveDefaultBoomerangStoreState (Lio/buszi/boomerang/core/BoomerangStoreHost;Landroid/os/Bundle;)V
+}
+

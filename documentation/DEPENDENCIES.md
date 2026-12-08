@@ -88,10 +88,12 @@ plugin don't reach users, so keep them up to date. They do depend on each other:
   AGP is often ahead of that range. Kotlin 2.5.0 supports AGP up to 9.4.1 and Gradle up to 9.8.1.
 - **AGP sets the minimum Gradle version.** See the
   [AGP compatibility table](https://developer.android.com/build/releases/about-agp).
-- **AGP 9 compiles Kotlin itself.** Android-only modules (`fragment`, `fragment-serialization-kotlinx`,
-  `androidApp`) don't apply a Kotlin plugin. KMP modules use `com.android.kotlin.multiplatform.library`, which is
-  configured through `kotlin { android { } }`. An Android *application* can't be in a KMP module, which is why the
-  sample is split into `app` (shared) and `androidApp`.
+- **All libraries are KMP modules**, using `com.android.kotlin.multiplatform.library`, configured through
+  `kotlin { android { } }`. The Android-only ones (`fragment`, `fragment-serialization-kotlinx`) have just the
+  Android target. They aren't plain Android libraries with AGP 9's built-in Kotlin, because Kotlin's ABI
+  validation (the `api/` dumps) doesn't support built-in Kotlin. Only the sample `androidApp` uses built-in Kotlin.
+  An Android *application* can't be in a KMP module, which is why the sample is split into `app` (shared) and
+  `androidApp`.
 - **Dokka and the Compose Multiplatform plugin** need versions that work with the current Kotlin and AGP. Old
   ones fail at configuration time.
 

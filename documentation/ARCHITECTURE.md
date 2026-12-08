@@ -24,10 +24,10 @@ core  ◄──  compose  ◄──  compose-serialization-kotlinx
 |---|---|---|---|
 | `core` | Android, iOS, Desktop | KMP (`commonMain`, `androidMain`, `iosMain`, `desktopMain`) | `Boomerang`, `BoomerangStore`, `DefaultBoomerangStore`, `BoomerangCatcher`, events, `BoomerangConfig`, logging, `BoomerangStoreHost` (Android) |
 | `compose` | Android, iOS, Desktop | KMP | `LocalBoomerangStore`, store scopes, `Catch*LifecycleEffect` |
-| `fragment` | Android | Android library (`src/main/java`) | `findBoomerangStore`, `catch*WithLifecycleEvent`, store save/restore for the Activity |
+| `fragment` | Android | KMP, Android target only (`androidMain`) | `findBoomerangStore`, `catch*WithLifecycleEvent`, store save/restore for the Activity |
 | `serialization-kotlinx` | Android, iOS, Desktop | KMP | `BoomerangFormat` (kotlinx encoder/decoder), `storeValue<T>`/`getSerializable<T>` |
 | `compose-serialization-kotlinx` | Android, iOS, Desktop | KMP | `Catch/ConsumeSerializableLifecycleEffect` |
-| `fragment-serialization-kotlinx` | Android | Android library | `catch/consumeSerializableWithLifecycleEvent` |
+| `fragment-serialization-kotlinx` | Android | KMP, Android target only | `catch/consumeSerializableWithLifecycleEvent` |
 | `app` | Android, iOS, Desktop | KMP | Sample app: shared Compose screens, Desktop app, iOS framework. Not published. |
 | `androidApp` | Android | Android application | Sample Android app, Fragment demo and the Android UI tests. Not published. |
 
@@ -123,7 +123,9 @@ These are the guarantees users rely on. A change that breaks one needs a deliber
    can't go through `packState()` → `restoreState()`.
 4. **Watch the public API.** Users implement `Boomerang`, `BoomerangStore`, `BoomerangCatcher` and
    `BoomerangLogger`. Adding an abstract member breaks their code. Prefer an extension function or a member with a
-   default implementation, and treat renames and removals as breaking changes.
+   default implementation, and treat renames and removals as breaking changes. The API dumps in
+   `<module>/api/` make every change visible: `./gradlew check` fails when the code and the dump differ.
+   After an intended change, run `./gradlew updateKotlinAbi` and commit the updated dumps with it.
 5. **The store holds no references to screens.** Catchers are registered per screen and tied to its lifecycle.
    The store only ever holds data.
 6. **Main thread only, no locking.** Stores and `Boomerang` values are used from the main thread, where navigation
@@ -138,8 +140,9 @@ These are the guarantees users rely on. A change that breaks one needs a deliber
 
 1. Create the module folder with `build.gradle.kts`, `gradle.properties` (`POM_ARTIFACT_ID`, `POM_NAME`,
    `POM_DESCRIPTION`) and `MODULE.md`, starting with `# Module <module-name>`.
-2. Apply `plugins.multiplatform.library` (or `plugins.android.library` for Android-only),
-   `plugins.dokka` and `vanniktech.publish`, and depend on `api(projects.core)`.
+2. Apply `plugins.multiplatform.library` (or `plugins.android.library` for Android-only; it is still a KMP module,
+   with code in `androidMain`), `plugins.dokka` and `vanniktech.publish`, and depend on `api(projects.core)`.
+   Run `./gradlew :<name>:updateKotlinAbi` and commit the `api/` folder.
 3. Register it in `settings.gradle.kts`, add `dokka(projects.<name>)` to the root `build.gradle.kts`, and add
    its publish task to `.github/workflows/release.yaml`.
 4. List it in the README module table and installation section, and in [INDEX.md](INDEX.md).
