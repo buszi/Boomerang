@@ -57,7 +57,7 @@ class KotlinMultiplatformApplicationPlugin : Plugin<Project> {
                     nativeDistributions {
                         targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
                         packageName = "Boomerang Desktop Preview"
-                        packageVersion = "1.6.0"
+                        packageVersion = providers.gradleProperty("VERSION_NAME").get().substringBefore('-')
                     }
                 }
             }
