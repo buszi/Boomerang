@@ -11,7 +11,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.androidx.lifecycle.runtime)
+            // Lifecycle.Event is part of the public API
+            api(libs.androidx.lifecycle.common)
         }
 
         commonTest.dependencies {

@@ -295,21 +295,20 @@ For detailed usage, see the module guides: [Core](core/MODULE.md), [Compose](com
 
 ## Sample App
 
-The `app` module contains a working sample covering Compose navigation (Android, Desktop, iOS) and Fragment navigation (Android).
+The sample app covers Compose navigation (Android, Desktop, iOS) and Fragment navigation (Android). The shared code, Desktop app and iOS framework are in `app`, and the Android app is in `androidApp`.
 
 ## Requirements
 
 - Android API 21+ (`minSdk`), JVM 17+ for Desktop, iOS (`iosArm64`, `iosX64`, `iosSimulatorArm64`)
-- A Kotlin version that can read libraries compiled with the Kotlin version below (2.2 recommended)
+- Kotlin 2.2 or newer
 
-Boomerang is built and tested against these versions. Older versions of these libraries may work, but nobody tests them:
+Boomerang depends on these versions, which are the minimums your app gets. Newer versions in your app are fine:
 
 | Dependency | Version | Used by |
 |---|---|---|
-| Kotlin | 2.2.20 | all modules |
-| Compose Multiplatform | 1.9.1 | `compose`, `compose-serialization-kotlinx` |
-| JetBrains AndroidX Lifecycle | 2.9.5 | all modules |
-| AndroidX Activity Compose | 1.11.0 | `compose` (Android) |
+| Kotlin standard library | 2.2.0 | all modules |
+| Compose Multiplatform (`runtime`) | 1.9.3 | `compose`, `compose-serialization-kotlinx` |
+| JetBrains AndroidX Lifecycle | 2.9.6 | all modules |
 | AndroidX Fragment | 1.8.9 | `fragment`, `fragment-serialization-kotlinx` |
 | Kotlinx Serialization | 1.9.0 | `*-serialization-kotlinx` |
 

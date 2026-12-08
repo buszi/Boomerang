@@ -12,7 +12,4 @@ dependencies {
     api(projects.core)
     api(projects.fragment)
     api(projects.serializationKotlinx)
-
-    implementation(libs.androidx.fragment.core)
-    implementation(libs.androidx.lifecycle.runtime)
 }

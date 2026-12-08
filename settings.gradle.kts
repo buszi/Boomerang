@@ -31,6 +31,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Boomerang"
 include(":app")
+include(":androidApp")
 include(":core")
 include(":compose")
 include(":fragment")

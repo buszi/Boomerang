@@ -11,6 +11,7 @@ followed by its packages.
 [Architecture](https://github.com/buszi/Boomerang/blob/main/documentation/ARCHITECTURE.md) ·
 [Serialization format](https://github.com/buszi/Boomerang/blob/main/documentation/SERIALIZATION-FORMAT.md) ·
 [Testing](https://github.com/buszi/Boomerang/blob/main/documentation/TESTING.md) ·
+[Dependencies](https://github.com/buszi/Boomerang/blob/main/documentation/DEPENDENCIES.md) ·
 [Releasing](https://github.com/buszi/Boomerang/blob/main/documentation/RELEASING.md)
 
 **Release notes:** [GitHub releases](https://github.com/buszi/Boomerang/releases)

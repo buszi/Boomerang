@@ -1,19 +1,33 @@
 [versions]
-kotlin = "2.2.20"
-dokka = "2.1.0"
-vanniktech-publish = "0.34.0"
+# Compiler used to build Boomerang
+kotlin = "2.5.0"
+# Oldest Kotlin version apps can use with Boomerang: sets languageVersion, apiVersion and the stdlib
+# dependency of the published libraries (see documentation/DEPENDENCIES.md)
+kotlin-consumers = "2.2.0"
+dokka = "2.3.1"
+vanniktech-publish = "0.37.0"
 kotlinx-serialization = "1.9.0"
 
-agp = "8.11.1"
+agp = "9.4.1"
+# minSdk of the published libraries; compileSdk is build-only and does not reach consumers
 minSdk = "21"
+compileSdk = "37.1"
+# Sample app only (Compose Multiplatform 1.13 needs minSdk 24)
+sample-minSdk = "24"
 targetSdk = "36"
-compileSdk = "36"
 
-activity = "1.11.0"
+# Published dependencies: the oldest version with the APIs we need (see documentation/DEPENDENCIES.md)
 fragment = "1.8.9"
-lifecycle = "2.9.5"
+lifecycle = "2.9.6"
+compose-runtime = "1.9.3"
+
+# Sample app only
+activity = "1.11.0"
 navigation = "2.9.1"
-compose-multiplatform = "1.9.1"
+compose-material-icons = "1.7.3"
+
+# Compose Multiplatform Gradle plugin, and the Compose version of the sample app
+compose-multiplatform = "1.13.0"
 
 # Testing
 junit = "4.13.2"
@@ -22,10 +36,20 @@ androidx-test = "1.7.0"
 espresso = "3.7.0"
 
 [libraries]
+androidx-lifecycle-common = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-common", version.ref = "lifecycle" }
 androidx-lifecycle-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
-androidx-lifecycle-runtime = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime", version.ref = "lifecycle" }
+androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
+compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "compose-runtime" }
+compose-runtime-saveable = { group = "org.jetbrains.compose.runtime", name = "runtime-saveable", version.ref = "compose-runtime" }
+compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "compose-runtime" }
+
+# Sample app only
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity" }
-androidx-fragment-core = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragment" }
+compose-app-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "compose-multiplatform" }
+compose-app-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "compose-multiplatform" }
+compose-app-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "compose-material-icons" }
+compose-app-ui-test = { group = "org.jetbrains.compose.ui", name = "ui-test", version.ref = "compose-multiplatform" }
+compose-app-ui-test-junit4 = { group = "org.jetbrains.compose.ui", name = "ui-test-junit4", version.ref = "compose-multiplatform" }
 androidx-navigation-multiplatform = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 androidx-navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigation" }
 androidx-navigation-ui = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigation" }
@@ -55,7 +79,6 @@ plgn-kotlin-dokka = { module = "org.jetbrains.dokka:dokka-gradle-plugin", versio
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 android-library-multiplatform = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }

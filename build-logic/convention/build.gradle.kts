@@ -9,6 +9,10 @@ gradlePlugin {
             id = "plugins.android.library"
             implementationClass = "io.buszi.boomerang.convention.AndroidLibraryPlugin"
         }
+        register("AndroidApplication") {
+            id = "plugins.android.application"
+            implementationClass = "io.buszi.boomerang.convention.AndroidApplicationPlugin"
+        }
         register("KotlinMultiplatformLibrary") {
             id = "plugins.multiplatform.library"
             implementationClass = "io.buszi.boomerang.convention.KotlinMultiplatformLibraryPlugin"

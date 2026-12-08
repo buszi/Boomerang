@@ -28,7 +28,8 @@ core  ◄──  compose  ◄──  compose-serialization-kotlinx
 | `serialization-kotlinx` | Android, iOS, Desktop | KMP | `BoomerangFormat` (kotlinx encoder/decoder), `storeValue<T>`/`getSerializable<T>` |
 | `compose-serialization-kotlinx` | Android, iOS, Desktop | KMP | `Catch/ConsumeSerializableLifecycleEffect` |
 | `fragment-serialization-kotlinx` | Android | Android library | `catch/consumeSerializableWithLifecycleEvent` |
-| `app` | Android, iOS, Desktop | KMP application | Sample app and the Android UI tests. Not published. |
+| `app` | Android, iOS, Desktop | KMP | Sample app: shared Compose screens, Desktop app, iOS framework. Not published. |
+| `androidApp` | Android | Android application | Sample Android app, Fragment demo and the Android UI tests. Not published. |
 
 Integration modules depend on `core` with `api(...)`, so users get `core` types transitively.
 The build setup (targets, SDK levels, JVM target, Dokka) lives in convention plugins in

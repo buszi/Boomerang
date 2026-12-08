@@ -13,13 +13,17 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.core)
-
-            implementation(compose.runtime)
+            api(libs.compose.runtime)
 
             implementation(libs.androidx.lifecycle.compose)
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
         androidMain.dependencies {
-            implementation(libs.androidx.activity.compose)
+            implementation(libs.compose.runtime.saveable)
+            // LocalContext, to find the hosting Activity
+            implementation(libs.compose.ui)
         }
     }
 }

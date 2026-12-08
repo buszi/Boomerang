@@ -1,7 +1,3 @@
-@file:OptIn(ExperimentalComposeLibrary::class)
-
-import org.jetbrains.compose.ExperimentalComposeLibrary
-
 plugins {
     id("plugins.multiplatform.application")
     id("plugins.multiplatform.compose")
@@ -20,27 +16,9 @@ kotlin {
 
             implementation(libs.kotlinx.serialization.core)
 
-            implementation(compose.ui)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
-        }
-        androidMain.dependencies {
-            implementation(projects.fragment)
-            implementation(projects.fragmentSerializationKotlinx)
-
-            implementation(libs.androidx.activity.compose)
-
-            implementation(libs.androidx.navigation.fragment)
-            implementation(libs.androidx.navigation.ui)
-        }
-        androidInstrumentedTest.dependencies {
-            implementation(libs.junit)
-            implementation(libs.androidx.test.core)
-            implementation(libs.androidx.test.runner)
-            implementation(compose.uiTest)
-            implementation(compose.uiTestJUnit4)
-            implementation(libs.espresso.core)
-            implementation(libs.espresso.contrib)
+            implementation(libs.compose.app.ui)
+            implementation(libs.compose.app.material3)
+            implementation(libs.compose.app.material.icons.extended)
         }
         getByName("desktopMain").dependencies {
             implementation(compose.desktop.currentOs)

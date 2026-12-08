@@ -6,17 +6,17 @@
 |---|---|---|---|
 | Core unit tests | `core/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
 | Serialization unit tests | `serialization-kotlinx/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
-| UI / integration tests | `app/src/androidInstrumentedTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
+| `compose` Android unit tests | `compose/src/androidHostTest` (`FindActivityTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
+| UI / integration tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
 
 On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolectric. So the same tests check
-`AndroidBoomerang` and its real `Bundle`, with no emulator. `compose`, `fragment` and the
-`*-serialization-kotlinx` integration modules have no unit tests of their own. The UI tests cover them.
+`AndroidBoomerang` and its real `Bundle`, with no emulator. `compose` only has Android-specific host tests.
+`compose`, `fragment` and the `*-serialization-kotlinx` integration modules are covered by the UI tests.
 
 ### How the Android host tests are set up
 
 - `plugins.multiplatform.library` (in `build-logic/convention`) enables `withHostTest` and adds JUnit and
-  Robolectric. It also adds the SDK's `android.jar` to the host test runtime classpath. The KMP Android plugin
-  leaves it out, but Robolectric needs it to start.
+  Robolectric to `androidHostTest`.
 - Every test class in `commonTest` extends **`PlatformTest`**: an `expect abstract class` with an Android actual
   annotated `@RunWith(RobolectricTestRunner::class)` and empty actuals for Desktop and iOS. Each module with
   tests has its own copy (`core`, `serialization-kotlinx`). **A test class that doesn't extend it fails on Android**
@@ -40,19 +40,23 @@ On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolec
 ./gradlew :core:desktopTest --tests "*DefaultBoomerangStoreTest.*"
 ./gradlew :core:testAndroidHostTest --tests "*BoomerangTypeMismatchTest*"
 
-# Android UI tests (needs a running emulator or device, API 21+)
-./gradlew :app:connectedAndroidTest
-./gradlew :app:connectedAndroidTest \
+# Android host tests that only exist for Android
+./gradlew :compose:testAndroidHostTest
+
+# Android UI tests (needs a running emulator or device, API 24+)
+./gradlew :androidApp:connectedAndroidTest
+./gradlew :androidApp:connectedAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=io.buszi.boomerang.ComposeBoomerangTest
 ```
 
-Reports are written to `<module>/build/reports/tests/` (unit tests) and `app/build/reports/androidTests/connected/` (UI tests).
+Reports are written to `<module>/build/reports/tests/` (unit tests) and `androidApp/build/reports/androidTests/connected/` (UI tests).
 
 ## CI
 
 `.github/workflows/android-ui-tests.yml` runs on pushes and pull requests to `main`:
 
-1. `unit-tests`: the Desktop and Android host tests of `core` and `serialization-kotlinx` on Ubuntu, JDK 17.
+1. `unit-tests`: the Desktop and Android host tests of `core` and `serialization-kotlinx`, and the Android host
+   tests of `compose`, on Ubuntu, JDK 17.
 2. `ui-tests` (only if step 1 passes): `connectedAndroidTest` on an API 29 emulator.
 
 iOS targets are **not** tested in CI. If you change `iosMain` code or anything `expect`/`actual`, run
@@ -68,17 +72,20 @@ iOS targets are **not** tested in CI. If you change `iosMain` code or anything `
 - A test for a bug fix should fail without the fix.
 - Store-level behaviour (catching, events, consume vs. keep) can be tested with `DefaultBoomerangStore`
   directly, without UI. See `DefaultBoomerangStoreTest` and `EventBoomerangCatcherTest`.
-- Lifecycle, navigation and state restoration need the UI tests in `app`. They drive the sample app's screens,
+- Lifecycle, navigation and state restoration need the UI tests in `androidApp`. They drive the sample app's screens,
   so a new library feature usually needs a sample-app screen as well.
 - For flaky UI tests, use `composeTestRule.waitUntil { … }`, not sleeps.
 
 ## Trying changes by hand
 
-The `app` module is the sample app:
+The sample app is split in two. `app` holds the shared Compose screens, the Desktop application and the iOS
+framework. `androidApp` is the Android application, with the Fragment demo and the UI tests. AGP 9 doesn't allow
+an Android application in a Kotlin Multiplatform module.
 
 ```bash
-./gradlew :app:installDebug   # Android (Compose and Fragment demos are separate activities)
-./gradlew :app:run            # Desktop
+./gradlew :androidApp:installDebug   # Android (Compose and Fragment demos are separate activities)
+./gradlew :app:run                   # Desktop
 ```
 
-For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run it on a simulator.
+For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run it on an Apple silicon simulator or a device.
+Compose Multiplatform no longer supports Intel simulators.

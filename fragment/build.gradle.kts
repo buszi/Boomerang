@@ -10,7 +10,5 @@ android {
 
 dependencies {
     api(projects.core)
-
-    implementation(libs.androidx.fragment.core)
-    implementation(libs.androidx.lifecycle.runtime)
+    api(libs.androidx.fragment)
 }

@@ -1,11 +1,10 @@
 package io.buszi.boomerang.convention
 
-import com.android.build.api.dsl.androidLibrary
-import com.android.build.api.variant.KotlinMultiplatformAndroidComponentsExtension
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.kotlin.dsl.configure
-import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
@@ -19,13 +18,15 @@ class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
         }
 
         extensions.configure<KotlinMultiplatformExtension> {
-            androidLibrary {
+            targetConsumerKotlinVersion(this, compilerOptions)
+
+            (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
                 compilations.configureEach {
                     compileTaskProvider.configure {
                         (this as KotlinJvmCompile).compilerOptions.jvmTarget.set(JVM_TARGET)
                     }
                 }
-                compileSdk = libs.findVersionInt("compileSdk")
+                compileSdk { catalogCompileSdk(libs) }
                 minSdk = libs.findVersionInt("minSdk")
 
                 // Runs commonTest on the JVM against the real Android implementations, using Robolectric
@@ -37,10 +38,6 @@ class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
                     implementation(libs.findLibrary("junit").get())
                     implementation(libs.findLibrary("robolectric").get())
                 }
-                // The KMP Android plugin leaves android.jar off the host test runtime classpath. Robolectric
-                // replaces the framework with its own at runtime, but needs the classes present to start.
-                val androidComponents = target.extensions.getByType<KotlinMultiplatformAndroidComponentsExtension>()
-                target.dependencies.add(runtimeOnlyConfigurationName, files(androidComponents.sdkComponents.bootClasspath))
             }
 
             jvm("desktop")
