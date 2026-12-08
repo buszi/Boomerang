@@ -7,6 +7,10 @@ import io.buszi.boomerang.core.BoomerangConfig.logger
  * This store is used to pass data between different parts of the application.
  *
  * This interface is available on all supported platforms (Android, iOS, Desktop).
+ *
+ * Threading: a store is meant to be used from the main thread, where navigation and lifecycle events happen.
+ * The built-in implementation is not thread-safe. If a result is produced on a background thread, switch to the
+ * main thread before storing it (for example with `withContext(Dispatchers.Main)`).
  */
 interface BoomerangStore {
 

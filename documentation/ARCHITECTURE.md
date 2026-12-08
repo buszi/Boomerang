@@ -125,7 +125,13 @@ These are the guarantees users rely on. A change that breaks one needs a deliber
    default implementation, and treat renames and removals as breaking changes.
 5. **The store holds no references to screens.** Catchers are registered per screen and tied to its lifecycle.
    The store only ever holds data.
-6. **KDoc on every public declaration.** Dokka builds the published API reference from it (see [RELEASING.md](RELEASING.md)).
+6. **Main thread only, no locking.** Stores and `Boomerang` values are used from the main thread, where navigation
+   and lifecycle events happen, so they're not synchronized. This is documented for users (KDoc and
+   `core/MODULE.md#threading`). Don't add a public API that suggests otherwise, such as a suspend function that
+   stores from a background dispatcher.
+7. **Return copies, not live views.** Getters like `getKeys()` return snapshots, so callers can modify the
+   `Boomerang` while they iterate. A live view would behave differently on each platform, because the backing collections do.
+8. **KDoc on every public declaration.** Dokka builds the published API reference from it (see [RELEASING.md](RELEASING.md)).
 
 ## Adding a new integration module
 

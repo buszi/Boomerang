@@ -5,6 +5,8 @@ package io.buszi.boomerang.core
  * This interface is implemented by platform-specific classes to provide a consistent API across all platforms.
  *
  * Boomerang is designed to be used in multiplatform projects and works on Android, iOS, and Desktop.
+ *
+ * Implementations are not thread-safe. Use a Boomerang from the main thread, like the rest of your UI state.
  */
 interface Boomerang {
 
@@ -212,6 +214,9 @@ interface Boomerang {
 
     /**
      * Gets all keys in this Boomerang instance.
+     *
+     * The returned set is a snapshot: it does not change when this Boomerang changes later, so it is safe to
+     * call [remove] while iterating over it.
      *
      * @return A Set of all keys
      */

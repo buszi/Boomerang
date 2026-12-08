@@ -41,6 +41,8 @@ This creates a `DefaultBoomerangStore` and makes it available to all Fragments i
 
 ### Accessing the store
 
+The store is meant to be used from the main thread. See [Threading](https://github.com/buszi/Boomerang/blob/main/core/MODULE.md#threading) in the core module guide.
+
 ```kotlin
 val store = findBoomerangStore()
 ```

@@ -6,6 +6,8 @@ import io.buszi.boomerang.core.BoomerangStore.Companion.EVENT_KEY
 /**
  * Default implementation of the BoomerangStore interface.
  * Uses a private mutable map to store key-value pairs.
+ *
+ * Not thread-safe: use it from the main thread (see [BoomerangStore]).
  */
 open class DefaultBoomerangStore : BoomerangStore {
 

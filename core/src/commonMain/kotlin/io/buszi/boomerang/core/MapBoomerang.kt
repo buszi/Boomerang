@@ -153,7 +153,7 @@ class MapBoomerang : Boomerang {
     }
 
     override fun getKeys(): Set<String> {
-        val keys = map.keys
+        val keys = map.keys.toSet()
         logger?.log("MapBoomerang", "Getting all keys, count: ${keys.size}")
         return keys
     }

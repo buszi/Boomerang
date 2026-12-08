@@ -134,6 +134,22 @@ val restored = DefaultBoomerangStore()
 restored.restoreState(packed)
 ```
 
+## Threading
+
+Use the store and `Boomerang` values from the **main thread**, like the rest of your UI state. Nothing in Boomerang
+is thread-safe: `DefaultBoomerangStore` is a plain map, and the values are `Bundle`s or maps.
+
+The usual flow already runs on the main thread: a click handler stores the result and navigates back, and the
+previous screen catches it when it starts again. If the result comes from background work, switch to the main
+thread before storing it:
+
+```kotlin
+viewModelScope.launch {
+    val result = withContext(Dispatchers.IO) { repository.save(form) }
+    store.storeValue(SaveResult(result.id)) // back on the main thread
+}
+```
+
 ## Logging
 
 Optional logging for debugging store operations:

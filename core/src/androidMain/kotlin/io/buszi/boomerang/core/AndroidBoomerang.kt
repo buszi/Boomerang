@@ -170,7 +170,7 @@ class AndroidBoomerang(val bundle: Bundle = Bundle()) : Boomerang {
     }
 
     override fun getKeys(): Set<String> {
-        val keys = bundle.keySet()
+        val keys = bundle.keySet().toSet()
         logger?.log("AndroidBoomerang", "Getting all keys, count: ${keys.size}")
         return keys
     }

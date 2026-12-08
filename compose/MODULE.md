@@ -49,6 +49,8 @@ If you have your own `BoomerangStore` implementation, use `CompositionHostedBoom
 
 ### Accessing the store
 
+The store is meant to be used from the main thread. See [Threading](https://github.com/buszi/Boomerang/blob/main/core/MODULE.md#threading) in the core module guide.
+
 ```kotlin
 val store = LocalBoomerangStore.current
 ```
