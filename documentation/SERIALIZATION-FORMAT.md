@@ -62,8 +62,6 @@ Decoding is **strict**. It never makes up a value.
 - A missing key for a property with a **default value** decodes as that default.
 - A missing key for a **required** property throws `MissingFieldException`.
 - A value of the wrong type, a missing nested object or list, or an unknown enum name throws `SerializationException`.
-  On Android, a primitive of the wrong type may still read as the `Bundle` default (for example `0`).
-  See the parity note in [ARCHITECTURE.md](ARCHITECTURE.md#design-rules).
 
 The encoder always writes every property, defaults included. So data it wrote never takes the "default" path.
 That path only matters for a `Boomerang` built by hand.

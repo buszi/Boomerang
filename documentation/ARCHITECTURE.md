@@ -112,8 +112,9 @@ These are the guarantees users rely on. A change that breaks one needs a deliber
 
 1. **The platforms behave the same.** `AndroidBoomerang` and `MapBoomerang` should return the same results for the
    same calls: `null` for a missing key, and the same `getKeys()`. A new value type goes into the `Boomerang`
-   interface and *both* implementations, with tests. One gap exists today: reading a key as the wrong type
-   (`getInt` on a String) gives `null` from `MapBoomerang` but the `Bundle` default (`0`) from `AndroidBoomerang`.
+   interface and *both* implementations, with tests. Reading a key as the wrong type returns `null` too: the
+   typed `Bundle` getters would return a default such as `0`, so `AndroidBoomerang` reads the raw value and casts
+   it safely. `commonTest` runs against both implementations (see [TESTING.md](TESTING.md)).
 2. **`commonMain` has no platform types.** Android-only APIs belong in `androidMain` as extensions, like
    `AndroidExtensions.kt`. Platform-specific behaviour goes through `expect`/`actual`, like
    `BoomerangFactory`, `boomerangOf` and `rememberBoomerangStore`.
