@@ -19,6 +19,6 @@ fun ActivityHostedBoomerangStoreScope(content: @Composable () -> Unit) {
     val storeHost = (LocalActivity.current as? BoomerangStoreHost)
         ?: error("Activity this Composable is hosted in does not implement BoomerangStoreHost.")
     val store = storeHost.boomerangStore
-        ?: error("BoomerangStore was not initialized yet. Maybe you forgot to use restoreOrCreateDefaultBoomerangStore?")
+        ?: error("BoomerangStore was not initialized yet. Maybe you forgot to use createOrRestoreDefaultBoomerangStore?")
     CompositionLocalProvider(LocalBoomerangStoreInternal provides store, content)
 }
