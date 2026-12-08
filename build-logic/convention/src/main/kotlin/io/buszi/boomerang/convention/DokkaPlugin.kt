@@ -17,14 +17,8 @@ class DokkaPlugin : Plugin<Project> {
                     remoteUrl("https://github.com/buszi/Boomerang")
                 }
 
-                includes.from(
-                    rootProject.file("CORE.md"),
-                    rootProject.file("COMPOSE.md"),
-                    rootProject.file("FRAGMENT.md"),
-                    rootProject.file("SERIALIZATION-KOTLINX.md"),
-                    rootProject.file("COMPOSE-SERIALIZATION-KOTLINX.md"),
-                    rootProject.file("FRAGMENT-SERIALIZATION-KOTLINX.md"),
-                )
+                // Each module documents itself in <module>/MODULE.md (starts with "# Module <name>")
+                includes.from(project.file("MODULE.md"))
             }
         }
 

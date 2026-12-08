@@ -35,7 +35,7 @@ No manual key-value packing or type casting. The object goes in, the same object
 
 Passing results between screens is a solved problem -- until you try to do it cleanly. Most approaches either couple your screens together, lose data on configuration changes, or force you to serialize everything by hand.
 
-Boomerang gives you a shared store that sits outside your navigation graph. One screen writes to it, another reads from it, and neither needs to know the other exists. The store survives configuration changes and process death. And with the Kotlinx Serialization integration, you can pass rich objects (nested data classes, lists, maps, enums) without writing a single `putString`/`getString` pair.
+Boomerang gives you a shared store that sits outside your navigation graph. One screen writes to it, another reads from it, and neither needs to know the other exists. On Android the store survives configuration changes and process death. And with the Kotlinx Serialization integration, you can pass rich objects (nested data classes, lists, maps, enums) without writing a single `putString`/`getString` pair.
 
 It works with any navigation library -- Jetpack Navigation, Voyager, Decompose, or your own -- because it doesn't depend on one. It also doesn't hold references to your screens, so there are no memory leaks to worry about.
 
@@ -45,7 +45,7 @@ It works with any navigation library -- Jetpack Navigation, Voyager, Decompose, 
 - Supports primitives, nested objects, lists, maps, and enums
 - Works with any Compose or Fragment navigation library
 - Kotlin Multiplatform -- Android, iOS, and Desktop from a single API
-- Survives configuration changes and process death
+- Survives configuration changes and process death on Android
 - Modular -- use only the parts you need
 - Lightweight with minimal dependencies
 - Mixed Compose + Fragment projects supported
@@ -289,7 +289,7 @@ BoomerangConfig.logger = null
 | `compose-serialization-kotlinx` | KMP | `Catch/ConsumeSerializableLifecycleEffect` and friends      |
 | `fragment-serialization-kotlinx` | Android | `catch/consumeSerializableWithLifecycleEvent` and friends   |
 
-For detailed API docs, see the module-specific documentation: [Core](CORE.md), [Compose](COMPOSE.md), [Fragment](FRAGMENT.md), [Serialization](SERIALIZATION-KOTLINX.md), [Compose Serialization](COMPOSE-SERIALIZATION-KOTLINX.md), [Fragment Serialization](FRAGMENT-SERIALIZATION-KOTLINX.md).
+For detailed usage, see the module guides: [Core](core/MODULE.md), [Compose](compose/MODULE.md), [Fragment](fragment/MODULE.md), [Serialization](serialization-kotlinx/MODULE.md), [Compose Serialization](compose-serialization-kotlinx/MODULE.md), [Fragment Serialization](fragment-serialization-kotlinx/MODULE.md). The full API reference is published at [buszi.github.io/Boomerang](https://buszi.github.io/Boomerang/).
 
 ## Sample App
 
@@ -297,11 +297,23 @@ The `app` module contains a working sample covering Compose navigation (Android,
 
 ## Requirements
 
-- Android API 21+
-- Kotlin 1.5.0+
-- Compose Multiplatform 1.0.0+ (for Compose modules)
-- AndroidX Fragment 1.3.0+ (for Fragment modules)
-- Kotlinx Serialization 1.5.0+ (for Serialization modules)
+- Android API 21+ (`minSdk`), JVM 17+ for Desktop, iOS (`iosArm64`, `iosX64`, `iosSimulatorArm64`)
+- A Kotlin version that can read libraries compiled with the Kotlin version below (2.2 recommended)
+
+Boomerang is built and tested against these versions. Older versions of these libraries may work, but nobody tests them:
+
+| Dependency | Version | Used by |
+|---|---|---|
+| Kotlin | 2.2.20 | all modules |
+| Compose Multiplatform | 1.9.1 | `compose`, `compose-serialization-kotlinx` |
+| JetBrains AndroidX Lifecycle | 2.9.5 | all modules |
+| AndroidX Activity Compose | 1.11.0 | `compose` (Android) |
+| AndroidX Fragment | 1.8.9 | `fragment`, `fragment-serialization-kotlinx` |
+| Kotlinx Serialization | 1.9.0 | `*-serialization-kotlinx` |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). It links to the architecture, serialization format, testing and release guides in [`documentation/`](documentation/).
 
 ## License
 

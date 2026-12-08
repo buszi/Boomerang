@@ -6,12 +6,14 @@ Supports primitives, enums, nested objects, lists, and maps. Targets Android, iO
 
 ## Installation
 
+Replace `<version>` with the latest release shown in the [README](https://github.com/buszi/Boomerang/blob/main/README.md#installation).
+
 ```kotlin
-implementation("io.github.buszi.boomerang:core:1.6.0")
-implementation("io.github.buszi.boomerang:serialization-kotlinx:1.6.0")
+implementation("io.github.buszi.boomerang:core:<version>")
+implementation("io.github.buszi.boomerang:serialization-kotlinx:<version>")
 
 // Kotlinx Serialization dependency
-implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:<version>")
+implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:<kotlinx-serialization-version>")
 ```
 
 ## Configuration
@@ -134,6 +136,4 @@ store.tryConsumeValue("user_preferences", catcher)
 
 ## Requirements
 
-- Kotlin 1.5.0+
-- Kotlinx Serialization 1.5.0+
-- Android API 21+ / iOS 14+ / Desktop JVM 11+
+See [Requirements](https://github.com/buszi/Boomerang/blob/main/README.md#requirements) in the README.

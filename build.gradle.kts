@@ -12,7 +12,12 @@ plugins {
 }
 
 dokka {
-    basePublicationsDirectory.set(project.file("docs"))
+    dokkaPublications.html {
+        // Generated straight into docs/, which GitHub Pages serves
+        outputDirectory.set(layout.projectDirectory.dir("docs"))
+        // Landing page of the generated site (docs/index.html)
+        includes.from(layout.projectDirectory.file("documentation/INDEX.md"))
+    }
 }
 
 dependencies {

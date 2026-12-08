@@ -6,11 +6,13 @@ Supports primitives, enums, nested objects, lists, and maps. Targets Android, iO
 
 ## Installation
 
+Replace `<version>` with the latest release shown in the [README](https://github.com/buszi/Boomerang/blob/main/README.md#installation).
+
 ```kotlin
-implementation("io.github.buszi.boomerang:core:1.6.0")
-implementation("io.github.buszi.boomerang:compose:1.6.0")
-implementation("io.github.buszi.boomerang:serialization-kotlinx:1.6.0")
-implementation("io.github.buszi.boomerang:compose-serialization-kotlinx:1.6.0")
+implementation("io.github.buszi.boomerang:core:<version>")
+implementation("io.github.buszi.boomerang:compose:<version>")
+implementation("io.github.buszi.boomerang:serialization-kotlinx:<version>")
+implementation("io.github.buszi.boomerang:compose-serialization-kotlinx:<version>")
 ```
 
 ## Usage
@@ -87,7 +89,7 @@ CatchSerializableLifecycleEffect<UserPreference>(
 
 ## Configuration
 
-If you need custom serializers, configure `BoomerangFormat` globally (see [Serialization module docs](SERIALIZATION-KOTLINX.md)):
+If you need custom serializers, configure `BoomerangFormat` globally (see [Serialization module docs](https://github.com/buszi/Boomerang/blob/main/serialization-kotlinx/MODULE.md)):
 
 ```kotlin
 BoomerangConfig.format = BoomerangFormat {
@@ -106,7 +108,4 @@ BoomerangConfig.format = BoomerangFormat {
 
 ## Requirements
 
-- Kotlin 1.5.0+
-- Compose Multiplatform 1.0.0+
-- Kotlinx Serialization 1.5.0+
-- Android API 21+ / iOS 14+ / Desktop JVM 11+
+See [Requirements](https://github.com/buszi/Boomerang/blob/main/README.md#requirements) in the README.

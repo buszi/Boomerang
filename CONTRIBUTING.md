@@ -1,0 +1,76 @@
+# Contributing to Boomerang
+
+This is the starting point for anyone changing Boomerang. For how to *use* the library, see the [README](README.md).
+
+## Read next
+
+| Guide | Read it when |
+|---|---|
+| [Architecture](documentation/ARCHITECTURE.md) | You change library code. It covers the modules, core concepts, store lifecycle and design rules. |
+| [Serialization format](documentation/SERIALIZATION-FORMAT.md) | You change `serialization-kotlinx` or debug a value that doesn't round-trip |
+| [Testing](documentation/TESTING.md) | You add or run tests, or wonder what CI checks |
+| [Releasing](documentation/RELEASING.md) | You publish a version or update the generated API docs |
+| `<module>/MODULE.md` | You change a module's public API. Its user guide has to stay accurate. |
+
+## Prerequisites
+
+- **JDK 17 or newer** (the build targets JVM 17; CI uses Temurin 17)
+- **Android SDK** with API 36. Point `local.properties` at it (`sdk.dir=…`), or set `ANDROID_HOME`.
+- **macOS with Xcode**, only for iOS targets (compiling, simulator tests, the `iosApp` sample)
+- An IDE with Kotlin Multiplatform support (Android Studio or IntelliJ IDEA). Open the root folder as a Gradle project.
+
+Versions of Kotlin, AGP, Compose Multiplatform, Dokka and the libraries are in
+[`gradle/libs.versions.toml`](gradle/libs.versions.toml). SDK levels are there too.
+
+## Project layout
+
+```
+core/  compose/  fragment/                 library modules (each has MODULE.md = its user guide)
+serialization-kotlinx/                     kotlinx.serialization support
+compose-serialization-kotlinx/  fragment-serialization-kotlinx/
+app/                                       sample app (Android, Desktop, iOS shared code) + Android UI tests
+iosApp/                                    Xcode project wrapping the sample app for iOS
+build-logic/convention/                    Gradle convention plugins: targets, SDKs, JVM target, Dokka
+documentation/                             contributor guides and the API site's landing page (INDEX.md)
+docs/                                      GENERATED API reference (Dokka), served by GitHub Pages; don't edit
+```
+
+Build configuration that applies to every module goes in `build-logic/convention`, not in module scripts.
+The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plugins.multiplatform.compose`,
+`plugins.multiplatform.application` and `plugins.dokka`.
+
+## Everyday commands
+
+```bash
+./gradlew build                                   # build everything
+./gradlew :core:build                             # one module
+./gradlew :core:desktopTest :serialization-kotlinx:desktopTest   # fast unit tests (what CI runs first)
+./gradlew :core:allTests                          # all targets incl. iOS simulator (macOS)
+./gradlew :app:connectedAndroidTest               # UI tests, needs an emulator
+./gradlew :app:run                                # sample app on Desktop
+./gradlew :app:installDebug                       # sample app on Android
+./gradlew :dokkaGenerate                          # regenerate docs/ (normally only when releasing)
+```
+
+## Conventions
+
+- **Kotlin style**: the official Kotlin code style (`kotlin.code.style=official`). Match the code around your change.
+- **KDoc on every public declaration** in library modules. It becomes the published API reference.
+- **No platform types in `commonMain`.** Use `expect`/`actual` or platform-specific extensions. See the design rules in
+  [Architecture](documentation/ARCHITECTURE.md#design-rules).
+- **Keep the public API stable.** Users implement the core interfaces, so a new abstract member is a breaking change.
+- **Logging**: library code logs only through `BoomerangConfig.logger?.log(tag, message)`, which does nothing when logging is off.
+- **No version numbers in module docs.** They use `<version>`. The version only appears in `gradle.properties` and the README.
+
+## Before you open a pull request
+
+- [ ] `./gradlew :core:desktopTest :serialization-kotlinx:desktopTest` passes
+- [ ] New behaviour or bug fixes have tests ([Testing](documentation/TESTING.md) explains where they go)
+- [ ] `allTests` passes on a Mac if you changed `iosMain`, `expect`/`actual` code or serialization
+- [ ] `./gradlew :app:connectedAndroidTest` passes if you changed `compose`, `fragment` or lifecycle behaviour
+- [ ] KDoc is updated for changed public API
+- [ ] The relevant `MODULE.md` and the README are updated if usage changed
+- [ ] The guides in `documentation/` are updated if you changed something they describe
+- [ ] `docs/` is untouched. It's regenerated at release time.
+
+Release notes are written in the GitHub release, so you don't need to edit a changelog file.

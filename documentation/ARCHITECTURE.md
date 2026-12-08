@@ -1,0 +1,137 @@
+# Architecture
+
+How Boomerang is put together, and the rules that keep it working. Read this before changing library code.
+For how to *use* the library, see the [README](../README.md) and the module docs (`<module>/MODULE.md`).
+
+## The idea in one paragraph
+
+Screen B writes a result into a shared **store** under a key and navigates back. When screen A becomes visible
+again (lifecycle `ON_START` or `ON_RESUME`), a **catcher** registered by A looks up the key, processes the value and,
+if it returns `true`, the entry is removed. Screens never reference each other, and the store holds only data
+(no lambdas or screen references), so it can be saved and restored with the rest of the UI state.
+
+## Modules
+
+```
+core  ◄──  compose  ◄──  compose-serialization-kotlinx
+  ▲                            │
+  ├──  serialization-kotlinx ◄─┤
+  │                            │
+  └──  fragment  ◄──  fragment-serialization-kotlinx
+```
+
+| Module | Targets | Source layout | Contents |
+|---|---|---|---|
+| `core` | Android, iOS, Desktop | KMP (`commonMain`, `androidMain`, `iosMain`, `desktopMain`) | `Boomerang`, `BoomerangStore`, `DefaultBoomerangStore`, `BoomerangCatcher`, events, `BoomerangConfig`, logging, `BoomerangStoreHost` (Android) |
+| `compose` | Android, iOS, Desktop | KMP | `LocalBoomerangStore`, store scopes, `Catch*LifecycleEffect` |
+| `fragment` | Android | Android library (`src/main/java`) | `findBoomerangStore`, `catch*WithLifecycleEvent`, store save/restore for the Activity |
+| `serialization-kotlinx` | Android, iOS, Desktop | KMP | `BoomerangFormat` (kotlinx encoder/decoder), `storeValue<T>`/`getSerializable<T>` |
+| `compose-serialization-kotlinx` | Android, iOS, Desktop | KMP | `Catch/ConsumeSerializableLifecycleEffect` |
+| `fragment-serialization-kotlinx` | Android | Android library | `catch/consumeSerializableWithLifecycleEvent` |
+| `app` | Android, iOS, Desktop | KMP application | Sample app and the Android UI tests. Not published. |
+
+Integration modules depend on `core` with `api(...)`, so users get `core` types transitively.
+The build setup (targets, SDK levels, JVM target, Dokka) lives in convention plugins in
+`build-logic/convention`. Module build scripts only declare namespaces and dependencies.
+
+## Core concepts
+
+### `Boomerang`: the value container
+
+A typed key-value container, similar to Android's `Bundle`. It supports `String`, `Int`, `Long`, `Float`,
+`Double`, `Boolean`, `Byte`, `ByteArray`, `Char`, `Short`, a nested `Boomerang`, and a `List<Boomerang>`.
+
+| Platform | Implementation | Backing storage |
+|---|---|---|
+| Android | `AndroidBoomerang` (`androidMain`) | `Bundle` |
+| iOS, Desktop | `MapBoomerang` (`commonMain`, so plain unit tests can use it) | `MutableMap<String, Any>` |
+
+Instances are created through `BoomerangFactory` (an `expect object`) via `buildBoomerang {}`,
+`emptyBoomerang()` and `boomerangOf(...)`. Android-only extras (`putParcelable`, `putJavaSerializable`,
+`putBundle`, `toBundle`, `Bundle.toBoomerang`) are extensions in `core/src/androidMain` that cast to `AndroidBoomerang`.
+
+### `BoomerangStore`: where results wait
+
+```kotlin
+interface BoomerangStore {
+    fun getValue(key: String): Boomerang?
+    fun storeValue(key: String, value: Boomerang)
+    fun storeEvent(key: String)
+    fun dropValue(key: String)
+    fun tryConsumeValue(key: String, catcher: BoomerangCatcher) // default: getValue → catcher → dropValue if true
+    fun packState(): Boomerang
+    fun restoreState(boomerang: Boomerang)
+}
+```
+
+`DefaultBoomerangStore` keeps a `MutableMap<String, Boomerang>`. `packState()` writes each entry as a nested
+`Boomerang` under its key. `restoreState()` merges them back in without clearing existing entries.
+
+### `BoomerangCatcher`: what happens on arrival
+
+`fun interface BoomerangCatcher { fun tryCatch(value: Boomerang): Boolean }`. Returning `true` means
+"handled, remove it". Returning `false` leaves the value in the store for a later catcher.
+The `Consume*` variants are wrappers that always return `true`.
+
+### Events
+
+`storeEvent(key)` stores a `Boomerang` with a single entry: `BoomerangStore.EVENT_KEY → key`.
+`eventBoomerangCatcher(key)` accepts a value only if it has exactly that shape. So a normal value stored under
+the same key is *not* treated as an event.
+
+### Configuration
+
+`BoomerangConfig` is a global `object`. It holds `logger` (null by default). The serialization module adds a
+`BoomerangConfig.format` extension property, backed by `BoomerangFormat.INSTANCE`. Library code logs through
+`logger?.log(tag, message)` so that logging costs nothing when it's disabled.
+
+## Who owns the store, and how it survives
+
+| Setup | Created by | Saved by | Survives configuration change | Survives process death |
+|---|---|---|---|---|
+| Compose: `CompositionHosted(Default)BoomerangStoreScope` | `rememberBoomerangStore` | Android: `rememberSaveable` with a `Saver` that uses `packState`/`restoreState`. iOS/Desktop: plain `remember` | Android: yes | Android only |
+| Activity: `BoomerangStoreHost` + `createOrRestoreDefaultBoomerangStore` / `saveDefaultBoomerangStoreState` | The Activity, in `onCreate` | `onSaveInstanceState` | yes | yes |
+| Mixed: `ActivityHostedBoomerangStoreScope` | The Activity (above), shared with Compose | The Activity | yes | yes |
+
+`saveDefaultBoomerangStoreState` only supports `DefaultBoomerangStore`. A custom store has to be saved by its owner.
+
+## Catching on lifecycle events
+
+- **Compose** (`CatchBoomerangLifecycleEffect`): uses `LifecycleEventEffect` with the latest key and catcher
+  through `rememberUpdatedState`. It runs every time the event fires, for as long as the composable is in the composition.
+- **Fragment** (`catchBoomerangWithLifecycleEvent`): has to be called in `onCreate`. It throws if the lifecycle is
+  past `INITIALIZED`. It adds a `LifecycleEventObserver` that looks up the store *when the event fires* (not when it
+  registers) and removes itself on `ON_DESTROY`.
+- Both accept only `ON_START` or `ON_RESUME` (`assertValidForBoomerangCatcher`). These are the events that fire
+  when a screen becomes visible again after back navigation. Earlier events don't fire again on return, and later
+  events mean the screen is going away.
+
+## Design rules
+
+These are the guarantees users rely on. A change that breaks one needs a deliberate decision and a note in the release.
+
+1. **The platforms behave the same.** `AndroidBoomerang` and `MapBoomerang` should return the same results for the
+   same calls: `null` for a missing key, and the same `getKeys()`. A new value type goes into the `Boomerang`
+   interface and *both* implementations, with tests. One gap exists today: reading a key as the wrong type
+   (`getInt` on a String) gives `null` from `MapBoomerang` but the `Bundle` default (`0`) from `AndroidBoomerang`.
+2. **`commonMain` has no platform types.** Android-only APIs belong in `androidMain` as extensions, like
+   `AndroidExtensions.kt`. Platform-specific behaviour goes through `expect`/`actual`, like
+   `BoomerangFactory`, `boomerangOf` and `rememberBoomerangStore`.
+3. **Everything in a store has to be saveable.** On Android a store becomes a `Bundle`. Don't add anything that
+   can't go through `packState()` → `restoreState()`.
+4. **Watch the public API.** Users implement `Boomerang`, `BoomerangStore`, `BoomerangCatcher` and
+   `BoomerangLogger`. Adding an abstract member breaks their code. Prefer an extension function or a member with a
+   default implementation, and treat renames and removals as breaking changes.
+5. **The store holds no references to screens.** Catchers are registered per screen and tied to its lifecycle.
+   The store only ever holds data.
+6. **KDoc on every public declaration.** Dokka builds the published API reference from it (see [RELEASING.md](RELEASING.md)).
+
+## Adding a new integration module
+
+1. Create the module folder with `build.gradle.kts`, `gradle.properties` (`POM_ARTIFACT_ID`, `POM_NAME`,
+   `POM_DESCRIPTION`) and `MODULE.md`, starting with `# Module <module-name>`.
+2. Apply `plugins.multiplatform.library` (or `plugins.android.library` for Android-only),
+   `plugins.dokka` and `vanniktech.publish`, and depend on `api(projects.core)`.
+3. Register it in `settings.gradle.kts`, add `dokka(projects.<name>)` to the root `build.gradle.kts`, and add
+   its publish task to `.github/workflows/release.yaml`.
+4. List it in the README module table and installation section, and in [INDEX.md](INDEX.md).

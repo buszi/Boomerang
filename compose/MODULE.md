@@ -6,16 +6,18 @@ Targets Android, iOS, and Desktop.
 
 ## Installation
 
+Replace `<version>` with the latest release shown in the [README](https://github.com/buszi/Boomerang/blob/main/README.md#installation).
+
 ```kotlin
-implementation("io.github.buszi.boomerang:core:1.6.0")
-implementation("io.github.buszi.boomerang:compose:1.6.0")
+implementation("io.github.buszi.boomerang:core:<version>")
+implementation("io.github.buszi.boomerang:compose:<version>")
 ```
 
 ## Setup
 
 ### Pure Compose
 
-Wrap your app content in a `CompositionHostedDefaultBoomerangStoreScope`. This creates a `DefaultBoomerangStore`, provides it via `LocalBoomerangStore`, and automatically preserves its state across configuration changes.
+Wrap your app content in a `CompositionHostedDefaultBoomerangStoreScope`. This creates a `DefaultBoomerangStore`, provides it via `LocalBoomerangStore`, and preserves its state across recompositions. On Android it also survives configuration changes and process death (via `rememberSaveable`); on iOS and Desktop the state lives as long as the composition.
 
 ```kotlin
 @Composable
@@ -28,7 +30,7 @@ fun YourApplication() {
 
 ### Mixed (Compose + Fragment)
 
-If your app uses both Compose and Fragments, set up the store in your Activity (see the [Fragment module docs](FRAGMENT.md)) and use `ActivityHostedBoomerangStoreScope` to share it with Compose:
+If your app uses both Compose and Fragments, set up the store in your Activity (see the [Fragment module docs](https://github.com/buszi/Boomerang/blob/main/fragment/MODULE.md)) and use `ActivityHostedBoomerangStoreScope` to share it with Compose:
 
 ```kotlin
 @Composable
@@ -144,6 +146,4 @@ Button(onClick = {
 
 ## Requirements
 
-- Kotlin 1.5.0+
-- Compose Multiplatform 1.0.0+
-- Android API 21+ / iOS 14+ / Desktop JVM 11+
+See [Requirements](https://github.com/buszi/Boomerang/blob/main/README.md#requirements) in the README.

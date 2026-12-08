@@ -8,8 +8,10 @@ Targets Android, iOS, and Desktop.
 
 ## Installation
 
+Replace `<version>` with the latest release shown in the [README](https://github.com/buszi/Boomerang/blob/main/README.md#installation).
+
 ```kotlin
-implementation("io.github.buszi.boomerang:core:1.6.0")
+implementation("io.github.buszi.boomerang:core:<version>")
 ```
 
 ## Key Concepts
@@ -156,7 +158,4 @@ BoomerangConfig.logger = null
 
 ## Requirements
 
-- Kotlin 1.5.0+
-- Android API 21+
-- iOS 14+
-- Desktop: JVM 11+
+See [Requirements](https://github.com/buszi/Boomerang/blob/main/README.md#requirements) in the README.
