@@ -99,7 +99,7 @@ val pref: UserPreference? = boomerang.getSerializable("prefs")
 
 ### Custom catchers
 
-If you're working with the core `tryConsumeValue` API directly, you can create a catcher that deserializes automatically:
+If you're working with the core `tryConsumeValue` API directly, you can create a catcher that deserializes automatically. If the stored value can't be read as your type (it was stored as a different type, or it's an event), the lambda isn't called and the value stays in the store. The reason is logged through `BoomerangConfig.logger`.
 
 ```kotlin
 val catcher = kotlinxSerializationBoomerangCatcher<UserPreference> { pref ->

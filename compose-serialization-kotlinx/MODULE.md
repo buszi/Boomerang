@@ -19,7 +19,7 @@ implementation("io.github.buszi.boomerang:compose-serialization-kotlinx:<version
 
 ### Catching a serializable object
 
-`CatchSerializableLifecycleEffect` deserializes the result and passes it to your lambda. Return `true` to consume (remove from store), `false` to leave it.
+`CatchSerializableLifecycleEffect` deserializes the result and passes it to your lambda. Return `true` to consume (remove from store), `false` to leave it. If the stored value can't be read as your type (it was stored as a different type, or it's an event), your lambda isn't called and the value stays in the store. The reason is logged through `BoomerangConfig.logger`.
 
 ```kotlin
 @Composable
