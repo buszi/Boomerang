@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  * @param key The unique identifier for the stored value
  * @param value The serializable object to store
  */
-inline fun <reified T : @Serializable Any> BoomerangStore.storeValue(key: String, value: T) {
+public inline fun <reified T : @Serializable Any> BoomerangStore.storeValue(key: String, value: T) {
     val boomerang = BoomerangConfig.format.serialize(value)
     storeValue(key, boomerang)
 }
@@ -28,7 +28,7 @@ inline fun <reified T : @Serializable Any> BoomerangStore.storeValue(key: String
  * @param T The type of serializable object to store
  * @param value The serializable object to store
  */
-inline fun <reified T : @Serializable Any> BoomerangStore.storeValue(value: T) {
+public inline fun <reified T : @Serializable Any> BoomerangStore.storeValue(value: T) {
     val boomerang = BoomerangConfig.format.serialize(value)
     storeValue(serializableKeyOf<T>(), boomerang)
 }
@@ -42,7 +42,7 @@ inline fun <reified T : @Serializable Any> BoomerangStore.storeValue(value: T) {
  * @param key The unique identifier for the stored value
  * @return The deserialized object of type [T], or null if no value is found for the given key
  */
-inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(key: String): T? {
+public inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(key: String): T? {
     val boomerang = getValue(key) ?: return null
     return BoomerangConfig.format.deserialize(boomerang)
 }
@@ -56,7 +56,7 @@ inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(key: S
  * @param T The type of serializable object to retrieve
  * @return The deserialized object of type [T], or null if no value is stored under [serializableKeyOf] for [T]
  */
-inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(): T? {
+public inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(): T? {
     val boomerang = getValue(serializableKeyOf<T>()) ?: return null
     return BoomerangConfig.format.deserialize(boomerang)
 }
@@ -70,7 +70,7 @@ inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(): T? 
  * @param key The unique identifier for the stored value
  * @param value The serializable object to add
  */
-inline fun <reified T : @Serializable Any> Boomerang.putSerializable(key: String, value: T) {
+public inline fun <reified T : @Serializable Any> Boomerang.putSerializable(key: String, value: T) {
     val boomerang = BoomerangConfig.format.serialize(value)
     putBoomerang(key, boomerang)
 }
@@ -84,7 +84,7 @@ inline fun <reified T : @Serializable Any> Boomerang.putSerializable(key: String
  * @param key The unique identifier for the stored value
  * @return The deserialized object of type [T], or null if no value is found for the given key
  */
-inline fun <reified T : @Serializable Any> Boomerang.getSerializable(key: String): T? {
+public inline fun <reified T : @Serializable Any> Boomerang.getSerializable(key: String): T? {
     val boomerang = getBoomerang(key) ?: return null
     return BoomerangConfig.format.deserialize(boomerang)
 }

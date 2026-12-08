@@ -18,7 +18,7 @@ private const val DEFAULT_BOOMERANG_STORE_STATE_KEY = "default_boomerang_store_s
  *
  * @param savedInstanceState The Bundle containing the saved state, or null if there is no saved state
  */
-fun BoomerangStoreHost.createOrRestoreDefaultBoomerangStore(savedInstanceState: Bundle?) {
+public fun BoomerangStoreHost.createOrRestoreDefaultBoomerangStore(savedInstanceState: Bundle?) {
     boomerangStore = savedInstanceState
         ?.getBundle(DEFAULT_BOOMERANG_STORE_STATE_KEY)
         ?.let { savedDefaultBoomerangStoreState ->
@@ -35,7 +35,7 @@ fun BoomerangStoreHost.createOrRestoreDefaultBoomerangStore(savedInstanceState: 
  * @param outState The Bundle to save the state to
  * @throws IllegalStateException if the BoomerangStore is not a DefaultBoomerangStore
  */
-fun BoomerangStoreHost.saveDefaultBoomerangStoreState(outState: Bundle) {
+public fun BoomerangStoreHost.saveDefaultBoomerangStoreState(outState: Bundle) {
     val defaultBoomerangStore = (boomerangStore as? DefaultBoomerangStore)
         ?: error("Saving custom BoomerangStore implementation state is not supported by saveDefaultBoomerangStoreState function.")
 

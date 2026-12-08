@@ -8,7 +8,7 @@ import io.buszi.boomerang.core.BoomerangConfig.logger
  * This implementation is used on iOS and Desktop platforms, providing a consistent API
  * across all platforms while using platform-appropriate storage mechanisms.
  */
-class MapBoomerang : Boomerang {
+public class MapBoomerang : Boomerang {
     private val map = mutableMapOf<String, Any>()
 
     override fun putString(key: String, value: String) {

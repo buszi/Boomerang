@@ -1,6 +1,11 @@
 package io.buszi.boomerang.core
 
-import io.buszi.boomerang.core.BoomerangStore.Companion.EVENT_KEY
+/**
+ * Key of the single entry in an event's [Boomerang]; its value is the event key. Reserved, don't store under it.
+ * `@PublishedApi` because the inline [eventBoomerangCatcher] reads it; users can't reference it.
+ */
+@PublishedApi
+internal const val EVENT_KEY: String = "boomerang_event_internal"
 
 /**
  * Creates a BoomerangCatcher specifically for handling event notifications.
@@ -14,7 +19,7 @@ import io.buszi.boomerang.core.BoomerangStore.Companion.EVENT_KEY
  * @param onEvent Callback function to execute when the event is caught
  * @return A BoomerangCatcher that handles the specified event
  */
-inline fun eventBoomerangCatcher(
+public inline fun eventBoomerangCatcher(
     key: String,
     crossinline onEvent: () -> Unit,
 ): BoomerangCatcher = BoomerangCatcher { boomerang ->

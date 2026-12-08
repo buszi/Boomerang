@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
  * @param lifecycleEvent The lifecycle event at which to catch the object, defaults to [Lifecycle.Event.ON_START]
  * @param catcher A function that processes the caught object and returns true if it was handled successfully
  */
-inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecycleEvent(
+public inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecycleEvent(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Boolean,
@@ -41,7 +41,7 @@ inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecyc
  * @param lifecycleEvent The lifecycle event at which to consume the object, defaults to [Lifecycle.Event.ON_START]
  * @param catcher A function that processes the caught object without needing to return a handling status
  */
-inline fun <reified T : @Serializable Any> Fragment.consumeSerializableWithLifecycleEvent(
+public inline fun <reified T : @Serializable Any> Fragment.consumeSerializableWithLifecycleEvent(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Unit,
@@ -66,7 +66,7 @@ inline fun <reified T : @Serializable Any> Fragment.consumeSerializableWithLifec
  * @param lifecycleEvent The lifecycle event at which to catch the object, defaults to [Lifecycle.Event.ON_START]
  * @param catcher A function that processes the caught object and returns true if it was handled successfully
  */
-inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecycleEvent(
+public inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecycleEvent(
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Boolean,
 ) {
@@ -88,7 +88,7 @@ inline fun <reified T : @Serializable Any> Fragment.catchSerializableWithLifecyc
  * @param lifecycleEvent The lifecycle event at which to consume the object, defaults to [Lifecycle.Event.ON_START]
  * @param catcher A function that processes the caught object without needing to return a handling status
  */
-inline fun <reified T : @Serializable Any> Fragment.consumeSerializableWithLifecycleEvent(
+public inline fun <reified T : @Serializable Any> Fragment.consumeSerializableWithLifecycleEvent(
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Unit,
 ) {

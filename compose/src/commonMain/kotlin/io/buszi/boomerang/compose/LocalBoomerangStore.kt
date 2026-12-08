@@ -9,7 +9,7 @@ import io.buszi.boomerang.core.BoomerangStore
  * Object that provides access to a BoomerangStore in Jetpack Compose.
  * This is the main entry point for accessing a BoomerangStore in a Compose UI.
  */
-object LocalBoomerangStore {
+public object LocalBoomerangStore {
 
     /**
      * Internal CompositionLocal that holds the current BoomerangStore.
@@ -24,7 +24,7 @@ object LocalBoomerangStore {
      *
      * @throws IllegalArgumentException if no BoomerangStore is available
      */
-    val current: BoomerangStore
+    public val current: BoomerangStore
         @Composable get() = requireNotNull(LocalBoomerangStoreInternal.current) {
             "BoomerangStore was not provided to the composition. Use CompositionHostedBoomerangStoreScope (or provide CompositionHostedDefaultBoomerangStoreScope for default implementation) or ActivityHostedBoomerangStoreScope."
         }

@@ -41,13 +41,13 @@ import kotlinx.serialization.serializer
  * }
  * ```
  */
-open class BoomerangFormat(
+public open class BoomerangFormat(
     /**
      * The Kotlinx Serialization [SerializersModule] used for resolving contextual,
      * polymorphic, and custom serializers during encode/decode. Defaults to
      * [EmptySerializersModule].
      */
-    val serializersModule: SerializersModule = EmptySerializersModule(),
+    public val serializersModule: SerializersModule = EmptySerializersModule(),
 ) {
 
     /**
@@ -58,13 +58,13 @@ open class BoomerangFormat(
      * - Objects keep their structure at any depth through nested `Boomerang` instances and lists.
      *   The layout is described in `documentation/SERIALIZATION-FORMAT.md`.
      */
-    inline fun <reified T : Any> serialize(value: T): Boomerang =
+    public inline fun <reified T : Any> serialize(value: T): Boomerang =
         serialize(serializersModule.serializer<T>(), value)
 
     /**
      * Serializes [value] into a [Boomerang] using an explicit [serializer].
      */
-    fun <T> serialize(serializer: SerializationStrategy<T>, value: T): Boomerang {
+    public fun <T> serialize(serializer: SerializationStrategy<T>, value: T): Boomerang {
         val encoder = RootEncoder(serializersModule)
         encoder.encodeSerializableValue(serializer, value)
         return encoder.boomerang
@@ -78,7 +78,7 @@ open class BoomerangFormat(
      * - Throws [SerializationException] if a required value is missing, has a different type, or names an
      *   unknown enum constant.
      */
-    inline fun <reified T : Any> deserialize(boomerang: Boomerang): T =
+    public inline fun <reified T : Any> deserialize(boomerang: Boomerang): T =
         deserialize(serializersModule.serializer<T>(), boomerang)
 
     /**
@@ -86,7 +86,7 @@ open class BoomerangFormat(
      *
      * @throws SerializationException if [boomerang] does not hold a valid value for [deserializer].
      */
-    fun <T> deserialize(deserializer: DeserializationStrategy<T>, boomerang: Boomerang): T =
+    public fun <T> deserialize(deserializer: DeserializationStrategy<T>, boomerang: Boomerang): T =
         RootDecoder(serializersModule, boomerang).decodeSerializableValue(deserializer)
 
     /**
@@ -95,26 +95,26 @@ open class BoomerangFormat(
      * You can configure a custom instance via `BoomerangFormat { ... }` and assign it
      * to [BoomerangConfig.format] to affect the extension helpers in this module.
      */
-    companion object : BoomerangFormat() {
+    public companion object : BoomerangFormat() {
 
         internal var INSTANCE: BoomerangFormat = this
 
         /**
          * Builder used by `BoomerangFormat { ... }` for configuring a custom instance.
          */
-        class Builder {
+        public class Builder {
             /**
              * Serializers module to be used by the created [BoomerangFormat] instance.
              * Defaults to [EmptySerializersModule].
              */
-            var serializersModule: SerializersModule = EmptySerializersModule()
+            public var serializersModule: SerializersModule = EmptySerializersModule()
         }
 
         /**
          * Creates a new [BoomerangFormat] using the provided [block] to configure
          * [Builder] options.
          */
-        operator fun invoke(block: Builder.() -> Unit): BoomerangFormat {
+        public operator fun invoke(block: Builder.() -> Unit): BoomerangFormat {
             val builder = Builder().apply(block)
             return BoomerangFormat(
                 serializersModule = builder.serializersModule,
@@ -131,7 +131,7 @@ open class BoomerangFormat(
  * `BoomerangStore.storeValue`, `Boomerang.getSerializable`, etc.
  */
 @Suppress("UnusedReceiverParameter")
-var BoomerangConfig.format: BoomerangFormat
+public var BoomerangConfig.format: BoomerangFormat
     get() = BoomerangFormat.INSTANCE
     set(value) {
         BoomerangFormat.INSTANCE = value

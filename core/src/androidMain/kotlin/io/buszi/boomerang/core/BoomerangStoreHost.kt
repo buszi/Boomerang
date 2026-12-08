@@ -7,10 +7,10 @@ package io.buszi.boomerang.core
  * In order to create instance and save instance state of [DefaultBoomerangStore] check createOrRestoreDefaultBoomerangStore and saveDefaultBoomerangStoreState in fragment module.
  * [Example implementation](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  */
-interface BoomerangStoreHost {
+public interface BoomerangStoreHost {
     /**
      * The BoomerangStore hosted by this component. Should be null by default.
      * This property can be null if the store has not been initialized yet or has been destroyed.
      */
-    var boomerangStore: BoomerangStore?
+    public var boomerangStore: BoomerangStore?
 }

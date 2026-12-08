@@ -15,6 +15,6 @@ package io.buszi.boomerang.core
  * @param key The key to store the value with
  * @param resultBuilder A lambda with receiver that configures the Boomerang instance
  */
-inline fun BoomerangStore.storeValue(key: String, resultBuilder: Boomerang.() -> Unit) {
+public inline fun BoomerangStore.storeValue(key: String, resultBuilder: Boomerang.() -> Unit) {
     storeValue(key, buildBoomerang(resultBuilder))
 }

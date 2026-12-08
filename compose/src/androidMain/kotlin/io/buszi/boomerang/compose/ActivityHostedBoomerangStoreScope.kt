@@ -18,7 +18,7 @@ import io.buszi.boomerang.core.BoomerangStoreHost
  * @throws IllegalStateException if the hosting Activity does not implement BoomerangStoreHost or if the BoomerangStore is not initialized
  */
 @Composable
-fun ActivityHostedBoomerangStoreScope(content: @Composable () -> Unit) {
+public fun ActivityHostedBoomerangStoreScope(content: @Composable () -> Unit) {
     val storeHost = (LocalContext.current.findActivity() as? BoomerangStoreHost)
         ?: error("Activity this Composable is hosted in does not implement BoomerangStoreHost.")
     val store = storeHost.boomerangStore

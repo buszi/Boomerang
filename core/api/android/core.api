@@ -116,8 +116,6 @@ public final class io/buszi/boomerang/core/BoomerangOf_androidKt {
 }
 
 public abstract interface class io/buszi/boomerang/core/BoomerangStore {
-	public static final field Companion Lio/buszi/boomerang/core/BoomerangStore$Companion;
-	public static final field EVENT_KEY Ljava/lang/String;
 	public abstract fun dropValue (Ljava/lang/String;)V
 	public abstract fun getValue (Ljava/lang/String;)Lio/buszi/boomerang/core/Boomerang;
 	public abstract fun packState ()Lio/buszi/boomerang/core/Boomerang;
@@ -125,10 +123,6 @@ public abstract interface class io/buszi/boomerang/core/BoomerangStore {
 	public abstract fun storeEvent (Ljava/lang/String;)V
 	public abstract fun storeValue (Ljava/lang/String;Lio/buszi/boomerang/core/Boomerang;)V
 	public fun tryConsumeValue (Ljava/lang/String;Lio/buszi/boomerang/core/BoomerangCatcher;)V
-}
-
-public final class io/buszi/boomerang/core/BoomerangStore$Companion {
-	public static final field EVENT_KEY Ljava/lang/String;
 }
 
 public final class io/buszi/boomerang/core/BoomerangStore$DefaultImpls {
@@ -153,6 +147,7 @@ public class io/buszi/boomerang/core/DefaultBoomerangStore : io/buszi/boomerang/
 }
 
 public final class io/buszi/boomerang/core/EventBoomerangCatcherKt {
+	public static final field EVENT_KEY Ljava/lang/String;
 	public static final fun eventBoomerangCatcher (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Lio/buszi/boomerang/core/BoomerangCatcher;
 }
 

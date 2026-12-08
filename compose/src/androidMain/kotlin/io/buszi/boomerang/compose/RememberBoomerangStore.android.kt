@@ -21,7 +21,7 @@ import io.buszi.boomerang.core.toBundle
  * @return The remembered BoomerangStore instance that persists across configuration changes
  */
 @Composable
-actual fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T =
+public actual fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T =
     rememberSaveable(
         saver = Saver(
             save = { it.packState().toBundle() },

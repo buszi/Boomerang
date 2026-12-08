@@ -76,7 +76,7 @@ The `Consume*` variants are wrappers that always return `true`.
 
 ### Events
 
-`storeEvent(key)` stores a `Boomerang` with a single entry: `BoomerangStore.EVENT_KEY → key`.
+`storeEvent(key)` stores a `Boomerang` with a single entry: `EVENT_KEY → key` (an internal constant in `core`, value `"boomerang_event_internal"`).
 `eventBoomerangCatcher(key)` accepts a value only if it has exactly that shape. So a normal value stored under
 the same key is *not* treated as an event.
 
@@ -135,6 +135,7 @@ These are the guarantees users rely on. A change that breaks one needs a deliber
 7. **Return copies, not live views.** Getters like `getKeys()` return snapshots, so callers can modify the
    `Boomerang` while they iterate. A live view would behave differently on each platform, because the backing collections do.
 8. **KDoc on every public declaration.** Dokka builds the published API reference from it (see [RELEASING.md](RELEASING.md)).
+   Explicit API mode makes every public declaration say `public`, so they're easy to spot.
 
 ## Adding a new integration module
 

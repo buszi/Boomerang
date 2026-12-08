@@ -20,7 +20,7 @@ import io.buszi.boomerang.core.eventBoomerangCatcher
  * @throws IllegalArgumentException if the lifecycleEvent is not ON_START or ON_RESUME
  */
 @Composable
-fun CatchBoomerangLifecycleEffect(
+public fun CatchBoomerangLifecycleEffect(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     catcher: BoomerangCatcher,
@@ -46,7 +46,7 @@ fun CatchBoomerangLifecycleEffect(
  * @throws IllegalArgumentException if the lifecycleEvent is not ON_START or ON_RESUME
  */
 @Composable
-inline fun ConsumeBoomerangLifecycleEffect(
+public inline fun ConsumeBoomerangLifecycleEffect(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (Boomerang) -> Unit,
@@ -75,7 +75,7 @@ inline fun ConsumeBoomerangLifecycleEffect(
  * @throws IllegalArgumentException if the lifecycleEvent is not ON_START or ON_RESUME
  */
 @Composable
-inline fun CatchEventBoomerangLifecycleEffect(
+public inline fun CatchEventBoomerangLifecycleEffect(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline onEvent: () -> Unit,

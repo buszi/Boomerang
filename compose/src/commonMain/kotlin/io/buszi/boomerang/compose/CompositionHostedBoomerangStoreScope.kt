@@ -15,7 +15,7 @@ import io.buszi.boomerang.core.DefaultBoomerangStore
  * @param content The content that will have access to the BoomerangStore
  */
 @Composable
-fun CompositionHostedDefaultBoomerangStoreScope(content: @Composable () -> Unit) {
+public fun CompositionHostedDefaultBoomerangStoreScope(content: @Composable () -> Unit) {
     CompositionHostedBoomerangStoreScope(
         init = { DefaultBoomerangStore() },
         content = content,
@@ -35,7 +35,7 @@ fun CompositionHostedDefaultBoomerangStoreScope(content: @Composable () -> Unit)
  * @param content The content that will have access to the BoomerangStore
  */
 @Composable
-fun <T : BoomerangStore> CompositionHostedBoomerangStoreScope(
+public fun <T : BoomerangStore> CompositionHostedBoomerangStoreScope(
     init: () -> T,
     content: @Composable () -> Unit,
 ) {

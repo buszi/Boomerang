@@ -60,6 +60,8 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 
 - **Kotlin style**: the official Kotlin code style (`kotlin.code.style=official`). Match the code around your change.
 - **KDoc on every public declaration** in library modules. It becomes the published API reference.
+- **Explicit API mode** is on for library modules: every declaration states its visibility (`public`, `internal`, …)
+  and every public one its return type. Make new declarations `internal` unless they're meant for users.
 - **No platform types in `commonMain`.** Use `expect`/`actual` or platform-specific extensions. See the design rules in
   [Architecture](documentation/ARCHITECTURE.md#design-rules).
 - **Keep the public API stable.** Users implement the core interfaces, so a new abstract member is a breaking change.

@@ -12,7 +12,7 @@ import io.buszi.boomerang.core.BoomerangStoreHost
  * @return The BoomerangStore from the hosting Activity
  * @throws IllegalStateException if the Fragment is not attached to an Activity, if the Activity does not implement BoomerangStoreHost, or if the BoomerangStore is not initialized
  */
-fun Fragment.findBoomerangStore(): BoomerangStore {
+public fun Fragment.findBoomerangStore(): BoomerangStore {
     val currentActivity = activity ?: error("This Fragment was not attached to an Activity yet.")
     val storeHost = (currentActivity as? BoomerangStoreHost)
         ?: error("Activity this Fragment is hosted in does not implement BoomerangStoreHost.")

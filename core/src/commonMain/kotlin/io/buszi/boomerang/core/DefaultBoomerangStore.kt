@@ -1,7 +1,6 @@
 package io.buszi.boomerang.core
 
 import io.buszi.boomerang.core.BoomerangConfig.logger
-import io.buszi.boomerang.core.BoomerangStore.Companion.EVENT_KEY
 
 /**
  * Default implementation of the BoomerangStore interface.
@@ -9,12 +8,12 @@ import io.buszi.boomerang.core.BoomerangStore.Companion.EVENT_KEY
  *
  * Not thread-safe: use it from the main thread (see [BoomerangStore]).
  */
-open class DefaultBoomerangStore : BoomerangStore {
+public open class DefaultBoomerangStore : BoomerangStore {
 
     /**
      * The internal storage for key-value pairs.
      */
-    protected val store = mutableMapOf<String, Boomerang>()
+    protected val store: MutableMap<String, Boomerang> = mutableMapOf()
 
     /**
      * Retrieves a Boomerang value for the given key.

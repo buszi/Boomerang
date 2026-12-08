@@ -19,7 +19,7 @@ import kotlinx.serialization.Serializable
  * @param catcher A function that processes the caught object and returns true if it was handled successfully
  */
 @Composable
-inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
+public inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Boolean,
@@ -43,7 +43,7 @@ inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
  * @param catcher A function that processes the caught object without needing to return a handling status
  */
 @Composable
-inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEffect(
+public inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEffect(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Unit,
@@ -69,7 +69,7 @@ inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEffect(
  * @param catcher A function that processes the caught object and returns true if it was handled successfully
  */
 @Composable
-inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
+public inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Boolean,
 ) {
@@ -92,7 +92,7 @@ inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffect(
  * @param catcher A function that processes the caught object without needing to return a handling status
  */
 @Composable
-inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEffect(
+public inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEffect(
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (T) -> Unit,
 ) {

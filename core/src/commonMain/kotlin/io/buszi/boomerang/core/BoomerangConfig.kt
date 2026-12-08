@@ -6,7 +6,7 @@ package io.buszi.boomerang.core
  * This object provides global configuration options for the Boomerang library.
  * It allows applications to customize the behavior of the library across all modules.
  */
-object BoomerangConfig {
+public object BoomerangConfig {
 
     /**
      * The logger instance to use for logging Boomerang operations.
@@ -29,9 +29,9 @@ object BoomerangConfig {
      * When set, the logger will receive log messages about key operations like
      * storing and retrieving values, which can be helpful for debugging.
      */
-    var logger: BoomerangLogger? = null
+    public var logger: BoomerangLogger? = null
 
-    operator fun invoke(block: BoomerangConfig.() -> Unit) {
+    public operator fun invoke(block: BoomerangConfig.() -> Unit) {
         block()
     }
 }

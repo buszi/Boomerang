@@ -5,11 +5,11 @@ package io.buszi.boomerang.core
  * 
  * Creates MapBoomerang instances that use a MutableMap for storage.
  */
-actual object BoomerangFactory {
+public actual object BoomerangFactory {
     /**
      * Creates a new MapBoomerang instance.
      * 
      * @return A new MapBoomerang instance
      */
-    actual fun create(): Boomerang = MapBoomerang()
+    public actual fun create(): Boomerang = MapBoomerang()
 }

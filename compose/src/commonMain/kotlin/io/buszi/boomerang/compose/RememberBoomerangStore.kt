@@ -15,4 +15,4 @@ import io.buszi.boomerang.core.BoomerangStore
  * @return The remembered BoomerangStore instance
  */
 @Composable
-expect fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T
+public expect fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T

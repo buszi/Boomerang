@@ -8,7 +8,7 @@ import android.util.Log
  * These levels correspond to the standard Android logging levels and determine
  * the severity of log messages when using [AndroidBoomerangLogger].
  */
-enum class LogLevel {
+public enum class LogLevel {
     /** Verbose level for detailed logging (lowest priority) */
     VERBOSE,
 
@@ -33,7 +33,7 @@ enum class LogLevel {
  * 
  * @property level The log level to use for messages, defaults to [LogLevel.DEBUG]
  */
-class AndroidBoomerangLogger(
+public class AndroidBoomerangLogger(
     private val level: LogLevel = LogLevel.DEBUG
 ) : BoomerangLogger {
 

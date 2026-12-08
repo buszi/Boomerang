@@ -23,7 +23,7 @@ import kotlinx.serialization.serializer
  * The serializer is looked up in [BoomerangConfig.format]'s serializers module, so contextual serializers work.
  * Use this function when you need the key yourself, for example `store.dropValue(serializableKeyOf<Foo>())`.
  */
-inline fun <reified T : Any> serializableKeyOf(): String =
+public inline fun <reified T : Any> serializableKeyOf(): String =
     serializableKeyOf(BoomerangConfig.format.serializersModule.serializer<T>().descriptor)
 
 @PublishedApi

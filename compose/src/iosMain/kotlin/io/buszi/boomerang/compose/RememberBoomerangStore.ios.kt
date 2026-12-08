@@ -16,4 +16,4 @@ import io.buszi.boomerang.core.BoomerangStore
  * @return The remembered BoomerangStore instance
  */
 @Composable
-actual fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T = remember(init)
+public actual fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T = remember(init)

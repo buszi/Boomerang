@@ -22,7 +22,7 @@ import io.buszi.boomerang.core.eventBoomerangCatcher
  * @throws IllegalStateException if called after Fragment's onCreate, if the Fragment is not attached to an Activity, 
  *                              if the Activity does not implement BoomerangStoreHost, or if the BoomerangStore is not initialized
  */
-fun Fragment.catchBoomerangWithLifecycleEvent(
+public fun Fragment.catchBoomerangWithLifecycleEvent(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     catcher: BoomerangCatcher,
@@ -61,7 +61,7 @@ fun Fragment.catchBoomerangWithLifecycleEvent(
  * @throws IllegalStateException if called after Fragment's onCreate, if the Fragment is not attached to an Activity, 
  *                              if the Activity does not implement BoomerangStoreHost, or if the BoomerangStore is not initialized
  */
-inline fun Fragment.catchBoomerangWithLifecycleEvent(
+public inline fun Fragment.catchBoomerangWithLifecycleEvent(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline catcher: (Boomerang) -> Unit,
@@ -91,7 +91,7 @@ inline fun Fragment.catchBoomerangWithLifecycleEvent(
  * @throws IllegalStateException if called after Fragment's onCreate, if the Fragment is not attached to an Activity,
  *                              if the Activity does not implement BoomerangStoreHost, or if the BoomerangStore is not initialized
  */
-inline fun Fragment.catchEventBoomerangWithLifecycleEvent(
+public inline fun Fragment.catchEventBoomerangWithLifecycleEvent(
     key: String,
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     crossinline onEvent: () -> Unit,

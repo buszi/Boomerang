@@ -78,6 +78,8 @@ fun Project.configureLibrary(kotlin: KotlinMultiplatformExtension, android: Kotl
 
     targetConsumerKotlinVersion(kotlin, kotlin.compilerOptions)
     enableAbiValidation(kotlin)
+    // Every public declaration states its visibility and return type, so nothing becomes public API by accident
+    kotlin.explicitApi()
 
     (kotlin as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
         compilations.configureEach {

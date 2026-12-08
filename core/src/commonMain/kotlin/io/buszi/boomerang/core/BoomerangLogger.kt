@@ -10,7 +10,7 @@ package io.buszi.boomerang.core
  * Logging is completely optional and disabled by default. To enable logging,
  * set a logger implementation in [BoomerangConfig.logger].
  */
-interface BoomerangLogger {
+public interface BoomerangLogger {
 
     /**
      * Logs a message with the specified tag.
@@ -18,16 +18,16 @@ interface BoomerangLogger {
      * @param tag The tag to identify the source of the log message
      * @param message The message to be logged
      */
-    fun log(tag: String, message: String)
+    public fun log(tag: String, message: String)
 
-    companion object {
+    public companion object {
         /**
          * A simple implementation that prints log messages to the standard output.
          * 
          * This implementation is useful for debugging in environments where
          * more sophisticated logging systems are not available.
          */
-        val PRINT_LOGGER: BoomerangLogger = object : BoomerangLogger {
+        public val PRINT_LOGGER: BoomerangLogger = object : BoomerangLogger {
             override fun log(tag: String, message: String) {
                 println("$tag: $message")
             }

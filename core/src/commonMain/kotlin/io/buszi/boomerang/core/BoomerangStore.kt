@@ -12,7 +12,7 @@ import io.buszi.boomerang.core.BoomerangConfig.logger
  * The built-in implementation is not thread-safe. If a result is produced on a background thread, switch to the
  * main thread before storing it (for example with `withContext(Dispatchers.Main)`).
  */
-interface BoomerangStore {
+public interface BoomerangStore {
 
     /**
      * Retrieves a Boomerang value for the given key.
@@ -20,7 +20,7 @@ interface BoomerangStore {
      * @param key The key to retrieve the value for
      * @return The Boomerang value associated with the key, or null if no value exists
      */
-    fun getValue(key: String): Boomerang?
+    public fun getValue(key: String): Boomerang?
 
     /**
      * Stores a Boomerang value with the given key.
@@ -28,7 +28,7 @@ interface BoomerangStore {
      * @param key The key to store the value with
      * @param value The Boomerang value to store
      */
-    fun storeValue(key: String, value: Boomerang)
+    public fun storeValue(key: String, value: Boomerang)
 
     /**
      * Stores an event notification with the given key.
@@ -37,14 +37,14 @@ interface BoomerangStore {
      *
      * @param key The key to store the event with
      */
-    fun storeEvent(key: String)
+    public fun storeEvent(key: String)
 
     /**
      * Removes a value for the given key.
      *
      * @param key The key to remove the value for
      */
-    fun dropValue(key: String)
+    public fun dropValue(key: String)
 
     /**
      * Tries to consume a value using a BoomerangCatcher. Default implementation drops the value if it's caught (catcher returns true).
@@ -52,7 +52,7 @@ interface BoomerangStore {
      * @param key The key to try to catch the value for
      * @param catcher The BoomerangCatcher to use for catching the value
      */
-    fun tryConsumeValue(key: String, catcher: BoomerangCatcher) {
+    public fun tryConsumeValue(key: String, catcher: BoomerangCatcher) {
         logger?.log("BoomerangStore", "Trying to consume value for key $key")
         getValue(key)?.let { value ->
             logger?.log("BoomerangStore", "Boomerang for key $key is present")
@@ -74,7 +74,7 @@ interface BoomerangStore {
      *
      * @return A Boomerang object containing the current state of the store
      */
-    fun packState(): Boomerang
+    public fun packState(): Boomerang
 
     /**
      * Restores the state of the store from a Boomerang object.
@@ -82,9 +82,5 @@ interface BoomerangStore {
      *
      * @param boomerang The Boomerang object containing the state to restore
      */
-    fun restoreState(boomerang: Boomerang)
-
-    companion object {
-        const val EVENT_KEY = "boomerang_event_internal"
-    }
+    public fun restoreState(boomerang: Boomerang)
 }

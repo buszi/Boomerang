@@ -12,7 +12,7 @@ import java.io.Serializable
  * 
  * @return An AndroidBoomerang that wraps this Bundle
  */
-fun Bundle.toBoomerang(): AndroidBoomerang = AndroidBoomerang(this)
+public fun Bundle.toBoomerang(): AndroidBoomerang = AndroidBoomerang(this)
 
 /**
  * Converts a Boomerang to an Android Bundle.
@@ -22,7 +22,7 @@ fun Bundle.toBoomerang(): AndroidBoomerang = AndroidBoomerang(this)
  * @return The Bundle from the AndroidBoomerang
  * @throws ClassCastException if this Boomerang is not an AndroidBoomerang
  */
-fun Boomerang.toBundle(): Bundle = (this as AndroidBoomerang).bundle
+public fun Boomerang.toBundle(): Bundle = (this as AndroidBoomerang).bundle
 
 /**
  * Stores an Android Bundle in a BoomerangStore with the given key.
@@ -33,7 +33,7 @@ fun Boomerang.toBundle(): Bundle = (this as AndroidBoomerang).bundle
  * @param key The key to store the value under
  * @param bundle The Android Bundle to store
  */
-fun BoomerangStore.storeValue(key: String, bundle: Bundle) {
+public fun BoomerangStore.storeValue(key: String, bundle: Bundle) {
     storeValue(key, bundle.toBoomerang())
 }
 
@@ -46,7 +46,7 @@ fun BoomerangStore.storeValue(key: String, bundle: Bundle) {
  * @param key The key to store the value under
  * @param value The Parcelable object to store
  */
-fun <T : Parcelable> Boomerang.putParcelable(key: String, value: T) {
+public fun <T : Parcelable> Boomerang.putParcelable(key: String, value: T) {
     (this as AndroidBoomerang).bundle.putParcelable(key, value)
 }
 
@@ -59,7 +59,7 @@ fun <T : Parcelable> Boomerang.putParcelable(key: String, value: T) {
  * @param key The key to retrieve the value from
  * @return The Parcelable object, or null if not found or not of type T
  */
-inline fun <reified T : Parcelable> Boomerang.getParcelable(key: String): T? =
+public inline fun <reified T : Parcelable> Boomerang.getParcelable(key: String): T? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         (this as AndroidBoomerang).bundle.getParcelable(key, T::class.java)
     } else {
@@ -76,7 +76,7 @@ inline fun <reified T : Parcelable> Boomerang.getParcelable(key: String): T? =
  * @param key The key to store the value under
  * @param value The Serializable object to store
  */
-fun Boomerang.putJavaSerializable(key: String, value: Serializable) {
+public fun Boomerang.putJavaSerializable(key: String, value: Serializable) {
     (this as AndroidBoomerang).bundle.putSerializable(key, value)
 }
 
@@ -89,7 +89,7 @@ fun Boomerang.putJavaSerializable(key: String, value: Serializable) {
  * @param key The key to retrieve the value from
  * @return The Serializable object, or null if not found or not of type T
  */
-inline fun <reified T : Serializable> Boomerang.getJavaSerializable(key: String): T? =
+public inline fun <reified T : Serializable> Boomerang.getJavaSerializable(key: String): T? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         (this as AndroidBoomerang).bundle.getSerializable(key, T::class.java)
     } else {
@@ -106,7 +106,7 @@ inline fun <reified T : Serializable> Boomerang.getJavaSerializable(key: String)
  * @param key The key to store the value under
  * @param value The Android Bundle to store
  */
-fun Boomerang.putBundle(key: String, value: Bundle) {
+public fun Boomerang.putBundle(key: String, value: Bundle) {
     (this as AndroidBoomerang).bundle.putBundle(key, value)
 }
 
@@ -119,5 +119,5 @@ fun Boomerang.putBundle(key: String, value: Bundle) {
  * @param key The key to retrieve the value from
  * @return The Android Bundle, or null if not found
  */
-fun Boomerang.getBundle(key: String): Bundle? =
+public fun Boomerang.getBundle(key: String): Bundle? =
     (this as AndroidBoomerang).bundle.getBundle(key)

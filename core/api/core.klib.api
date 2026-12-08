@@ -58,11 +58,6 @@ abstract interface io.buszi.boomerang.core/BoomerangStore { // io.buszi.boomeran
     abstract fun storeEvent(kotlin/String) // io.buszi.boomerang.core/BoomerangStore.storeEvent|storeEvent(kotlin.String){}[0]
     abstract fun storeValue(kotlin/String, io.buszi.boomerang.core/Boomerang) // io.buszi.boomerang.core/BoomerangStore.storeValue|storeValue(kotlin.String;io.buszi.boomerang.core.Boomerang){}[0]
     open fun tryConsumeValue(kotlin/String, io.buszi.boomerang.core/BoomerangCatcher) // io.buszi.boomerang.core/BoomerangStore.tryConsumeValue|tryConsumeValue(kotlin.String;io.buszi.boomerang.core.BoomerangCatcher){}[0]
-
-    final object Companion { // io.buszi.boomerang.core/BoomerangStore.Companion|null[0]
-        final const val EVENT_KEY // io.buszi.boomerang.core/BoomerangStore.Companion.EVENT_KEY|{}EVENT_KEY[0]
-            final fun <get-EVENT_KEY>(): kotlin/String // io.buszi.boomerang.core/BoomerangStore.Companion.EVENT_KEY.<get-EVENT_KEY>|<get-EVENT_KEY>(){}[0]
-    }
 }
 
 final class io.buszi.boomerang.core/MapBoomerang : io.buszi.boomerang.core/Boomerang { // io.buszi.boomerang.core/MapBoomerang|null[0]
@@ -123,6 +118,9 @@ final object io.buszi.boomerang.core/BoomerangConfig { // io.buszi.boomerang.cor
 final object io.buszi.boomerang.core/BoomerangFactory { // io.buszi.boomerang.core/BoomerangFactory|null[0]
     final fun create(): io.buszi.boomerang.core/Boomerang // io.buszi.boomerang.core/BoomerangFactory.create|create(){}[0]
 }
+
+final const val io.buszi.boomerang.core/EVENT_KEY // io.buszi.boomerang.core/EVENT_KEY|{}EVENT_KEY[0]
+    final fun <get-EVENT_KEY>(): kotlin/String // io.buszi.boomerang.core/EVENT_KEY.<get-EVENT_KEY>|<get-EVENT_KEY>(){}[0]
 
 final fun (androidx.lifecycle/Lifecycle.Event).io.buszi.boomerang.core/assertValidForBoomerangCatcher() // io.buszi.boomerang.core/assertValidForBoomerangCatcher|assertValidForBoomerangCatcher@androidx.lifecycle.Lifecycle.Event(){}[0]
 final fun io.buszi.boomerang.core/boomerangOf(kotlin/Array<out kotlin/Pair<kotlin/String, kotlin/Any>>...): io.buszi.boomerang.core/Boomerang // io.buszi.boomerang.core/boomerangOf|boomerangOf(kotlin.Array<out|kotlin.Pair<kotlin.String,kotlin.Any>>...){}[0]

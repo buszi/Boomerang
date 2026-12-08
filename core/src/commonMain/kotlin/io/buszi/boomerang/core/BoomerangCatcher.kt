@@ -6,12 +6,12 @@ package io.buszi.boomerang.core
  * 
  * This interface is available on all supported platforms (Android, iOS, Desktop).
  */
-fun interface BoomerangCatcher {
+public fun interface BoomerangCatcher {
     /**
      * Tries to catch (process) a Boomerang value.
      *
      * @param value The Boomerang value to try to catch
      * @return true if the value was successfully caught and should be removed from the store, false otherwise
      */
-    fun tryCatch(value: Boomerang): Boolean
+    public fun tryCatch(value: Boomerang): Boolean
 }

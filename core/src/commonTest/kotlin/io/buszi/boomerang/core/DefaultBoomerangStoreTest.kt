@@ -1,6 +1,5 @@
 package io.buszi.boomerang.core
 
-import io.buszi.boomerang.core.BoomerangStore.Companion.EVENT_KEY
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

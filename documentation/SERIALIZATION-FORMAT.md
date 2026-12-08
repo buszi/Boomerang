@@ -100,4 +100,4 @@ slot once, when its own structure ends.
 - Stored values only live in memory and in saved UI state, so the format doesn't need long-term
   backward compatibility. But a value saved before process death is restored by the same app build, so a release
   must never write data that its own decoder reads differently.
-- Keep the reserved keys (`"v"`, `__root__`, `type`/`value` from kotlinx, `BoomerangStore.EVENT_KEY`) as they are.
+- Keep the reserved keys (`"v"`, `__root__`, `type`/`value` from kotlinx, `"boomerang_event_internal"`, the internal `EVENT_KEY` in `core`) as they are.

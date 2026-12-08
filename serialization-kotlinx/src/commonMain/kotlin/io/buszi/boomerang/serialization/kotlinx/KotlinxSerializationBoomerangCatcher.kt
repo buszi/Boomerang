@@ -23,9 +23,9 @@ import kotlinx.serialization.serializer
  * @param catcher A function that processes the deserialized object and returns true if it was handled successfully
  * @return A [BoomerangCatcher] that deserializes the boomerang and delegates to the provided catcher function
  */
-inline fun <reified T : @Serializable Any> kotlinxSerializationBoomerangCatcher(
+public inline fun <reified T : @Serializable Any> kotlinxSerializationBoomerangCatcher(
     crossinline catcher: (T) -> Boolean,
-) = BoomerangCatcher { boomerang ->
+): BoomerangCatcher = BoomerangCatcher { boomerang ->
     val format = BoomerangConfig.format
     val value = format.deserializeOrNull(format.serializersModule.serializer<T>(), boomerang)
     value != null && catcher(value)

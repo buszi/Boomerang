@@ -12,7 +12,7 @@ import io.buszi.boomerang.core.BoomerangConfig.logger
  * 
  * @property bundle The Bundle used for storage
  */
-class AndroidBoomerang(val bundle: Bundle = Bundle()) : Boomerang {
+public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang {
 
     override fun putString(key: String, value: String) {
         logger?.log("AndroidBoomerang", "Storing String value for key: $key")
