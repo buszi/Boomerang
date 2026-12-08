@@ -6,11 +6,12 @@
 |---|---|---|---|
 | Core unit tests | `core/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
 | Serialization unit tests | `serialization-kotlinx/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
-| `compose` Android unit tests | `compose/src/androidHostTest` (`FindActivityTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
+| Compose unit tests | `compose/src/commonTest` (`RememberBoomerangStoreTest`, with `runComposeUiTest`) and `compose/src/androidHostTest` (`FindActivityTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
 | UI / integration tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
 
 On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolectric. So the same tests check
-`AndroidBoomerang` and its real `Bundle`, with no emulator. `compose` only has Android-specific host tests.
+`AndroidBoomerang` and its real `Bundle`, with no emulator. Android-only behaviour has its own tests in
+`androidHostTest` (for example `ToBundleTest` in `core`).
 `compose`, `fragment` and the `*-serialization-kotlinx` integration modules are covered by the UI tests.
 
 ### How the Android host tests are set up
@@ -22,6 +23,9 @@ On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolec
   annotated `@RunWith(RobolectricTestRunner::class)` and empty actuals for Desktop and iOS. Each module with
   tests has its own copy (`core`, `serialization-kotlinx`). **A test class that doesn't extend it fails on Android**
   with "Method ... not mocked" or `initializationError`.
+- `compose` runs Compose UI tests (`runComposeUiTest`) on all three platforms. On Android they need
+  `ui-test-manifest` and a current Espresso (Compose's own Espresso 3.5 crashes on Robolectric's newer SDKs). On
+  Desktop they need the rendering runtime for the current OS; `compose/build.gradle.kts` picks it.
 - The first run downloads Robolectric's Android framework jar into `~/.m2`. Later runs take about 2 seconds per module.
 
 ## Running tests

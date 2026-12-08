@@ -20,8 +20,5 @@ kotlin {
             implementation(libs.compose.app.material3)
             implementation(libs.compose.app.material.icons.extended)
         }
-        getByName("desktopMain").dependencies {
-            implementation(compose.desktop.currentOs)
-        }
     }
 }

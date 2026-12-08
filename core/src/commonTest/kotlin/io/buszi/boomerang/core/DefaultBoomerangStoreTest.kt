@@ -2,6 +2,7 @@ package io.buszi.boomerang.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -75,6 +76,45 @@ class DefaultBoomerangStoreTest : PlatformTest() {
         store.tryConsumeValue("key", BoomerangCatcher { false })
 
         assertNotNull(store.getValue("key"))
+    }
+
+    @Test
+    fun tryConsumeValueKeepsValueStoredByCatcherUnderSameKey() {
+        // B catches C's result and passes a new one to A under the same (for example type-based) key
+        val store = DefaultBoomerangStore()
+        store.storeValue("result", boomerangOf("from" to "C"))
+
+        store.tryConsumeValue("result", BoomerangCatcher {
+            store.storeValue("result", boomerangOf("from" to "B"))
+            true
+        })
+
+        assertEquals("B", store.getValue("result")?.getString("from"))
+    }
+
+    @Test
+    fun tryConsumeValueKeepsValueWhenCatcherThrows() {
+        val store = DefaultBoomerangStore()
+        store.storeValue("key", boomerangOf("a" to 1))
+
+        assertFailsWith<IllegalStateException> {
+            store.tryConsumeValue("key", BoomerangCatcher { error("catcher failed") })
+        }
+
+        assertEquals(1, store.getValue("key")?.getInt("a"))
+    }
+
+    @Test
+    fun tryConsumeValuePrefersNewValueOverUncaughtOne() {
+        val store = DefaultBoomerangStore()
+        store.storeValue("key", boomerangOf("version" to 1))
+
+        store.tryConsumeValue("key", BoomerangCatcher {
+            store.storeValue("key", boomerangOf("version" to 2))
+            false
+        })
+
+        assertEquals(2, store.getValue("key")?.getInt("version"))
     }
 
     @Test

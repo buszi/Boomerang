@@ -16,13 +16,38 @@ public fun Bundle.toBoomerang(): AndroidBoomerang = AndroidBoomerang(this)
 
 /**
  * Converts a Boomerang to an Android Bundle.
- * 
+ *
  * This extension function is only available on the Android platform.
- * 
- * @return The Bundle from the AndroidBoomerang
- * @throws ClassCastException if this Boomerang is not an AndroidBoomerang
+ *
+ * For an [AndroidBoomerang] this is its own [Bundle], not a copy. Any other implementation (a [MapBoomerang], or
+ * your own) is copied into a new Bundle, so it can be saved with the store's state.
+ *
+ * @return The Bundle holding this Boomerang's values
+ * @throws IllegalArgumentException if a value of another implementation has a type that [Boomerang] doesn't support
  */
-public fun Boomerang.toBundle(): Bundle = (this as AndroidBoomerang).bundle
+public fun Boomerang.toBundle(): Bundle = when (this) {
+    is AndroidBoomerang -> bundle
+    else -> AndroidBoomerang().also { copy -> copyTo(copy) }.bundle
+}
+
+/** Copies every entry through the typed getters; for each key exactly one of them returns a value. */
+private fun Boomerang.copyTo(target: Boomerang) {
+    for (key in getKeys()) {
+        getString(key)?.let { target.putString(key, it); continue }
+        getInt(key)?.let { target.putInt(key, it); continue }
+        getLong(key)?.let { target.putLong(key, it); continue }
+        getFloat(key)?.let { target.putFloat(key, it); continue }
+        getDouble(key)?.let { target.putDouble(key, it); continue }
+        getBoolean(key)?.let { target.putBoolean(key, it); continue }
+        getByte(key)?.let { target.putByte(key, it); continue }
+        getShort(key)?.let { target.putShort(key, it); continue }
+        getChar(key)?.let { target.putChar(key, it); continue }
+        getByteArray(key)?.let { target.putByteArray(key, it); continue }
+        getBoomerang(key)?.let { target.putBoomerang(key, it); continue }
+        getBoomerangsList(key)?.let { target.putBoomerangsList(key, it); continue }
+        throw IllegalArgumentException("Value under key '$key' has a type that Boomerang doesn't support")
+    }
+}
 
 /**
  * Stores an Android Bundle in a BoomerangStore with the given key.

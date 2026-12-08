@@ -51,22 +51,32 @@ public interface BoomerangStore {
     /**
      * Tries to consume a value using a BoomerangCatcher. Default implementation drops the value if it's caught (catcher returns true).
      *
+     * The value is taken out of the store while [catcher] runs, so the catcher may store a new value under the same
+     * [key], for example to pass a result on to the previous screen; that new value is kept. If the value isn't caught,
+     * or the catcher throws, it is put back, unless the catcher stored a new value under [key].
+     *
      * @param key The key to try to catch the value for
      * @param catcher The BoomerangCatcher to use for catching the value
      */
     public fun tryConsumeValue(key: String, catcher: BoomerangCatcher) {
         logger?.log("BoomerangStore", "Trying to consume value for key $key")
-        getValue(key)?.let { value ->
-            logger?.log("BoomerangStore", "Boomerang for key $key is present")
-            val isCaught = catcher.tryCatch(value)
+        val value = getValue(key) ?: run {
+            logger?.log("BoomerangStore", "Boomerang for key $key not present")
+            return
+        }
+        logger?.log("BoomerangStore", "Boomerang for key $key is present")
+        dropValue(key)
+        var isCaught = false
+        try {
+            isCaught = catcher.tryCatch(value)
+        } finally {
             if (isCaught) {
                 logger?.log("BoomerangStore", "Boomerang for key $key caught by catcher")
-                dropValue(key)
             } else {
                 logger?.log("BoomerangStore", "Boomerang for key $key not caught by catcher")
+                // Put it back, unless the catcher stored something newer under the same key
+                if (getValue(key) == null) storeValue(key, value)
             }
-        } ?: run {
-            logger?.log("BoomerangStore", "Boomerang for key $key not present")
         }
     }
 

@@ -1,19 +1,27 @@
 package io.buszi.boomerang.compose
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import io.buszi.boomerang.core.BoomerangStore
 
 /**
- * iOS-specific implementation of rememberBoomerangStore.
- * 
- * This implementation uses the standard remember function to keep the BoomerangStore instance
- * across recompositions. On iOS, the app process typically doesn't undergo configuration changes
- * like on Android, so we don't need the more complex state saving mechanism.
+ * iOS implementation of rememberBoomerangStore.
+ *
+ * Uses rememberSaveable, like Android, so the store survives its composable leaving the composition while its
+ * saved state is kept, for example a navigation destination on the back stack. The state stays in memory; there is
+ * no process death to survive.
  *
  * @param T The type of BoomerangStore to remember
  * @param init A lambda that creates an initial instance of the BoomerangStore
  * @return The remembered BoomerangStore instance
  */
 @Composable
-public actual fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T = remember(init)
+public actual fun <T : BoomerangStore> rememberBoomerangStore(init: () -> T): T =
+    rememberSaveable(
+        saver = Saver(
+            save = { it.packState() },
+            restore = { init().apply { restoreState(it) } },
+        ),
+        init = init,
+    )

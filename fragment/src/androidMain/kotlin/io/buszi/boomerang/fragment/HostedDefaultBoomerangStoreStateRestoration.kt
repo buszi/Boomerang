@@ -33,11 +33,15 @@ public fun BoomerangStoreHost.createOrRestoreDefaultBoomerangStore(savedInstance
  * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param outState The Bundle to save the state to
- * @throws IllegalStateException if the BoomerangStore is not a DefaultBoomerangStore
+ * @throws IllegalStateException if the BoomerangStore was not created, or is not a DefaultBoomerangStore
  */
 public fun BoomerangStoreHost.saveDefaultBoomerangStoreState(outState: Bundle) {
-    val defaultBoomerangStore = (boomerangStore as? DefaultBoomerangStore)
-        ?: error("Saving custom BoomerangStore implementation state is not supported by saveDefaultBoomerangStoreState function.")
+    val defaultBoomerangStore = when (val store = boomerangStore) {
+        null -> error("BoomerangStore was not initialized. Call createOrRestoreDefaultBoomerangStore in onCreate first.")
+        !is DefaultBoomerangStore ->
+            error("Saving custom BoomerangStore implementation state is not supported by saveDefaultBoomerangStoreState function.")
+        else -> store
+    }
 
     outState.putBundle(DEFAULT_BOOMERANG_STORE_STATE_KEY, defaultBoomerangStore.packState().toBundle())
 }

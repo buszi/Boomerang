@@ -144,7 +144,7 @@ Button(onClick = {
 | `ActivityHostedBoomerangStoreScope` | Provides the store from a `BoomerangStoreHost` Activity |
 | `CatchBoomerangLifecycleEffect` | Catches a result at a lifecycle event |
 | `CatchEventBoomerangLifecycleEffect` | Catches an event notification at a lifecycle event |
-| `rememberBoomerangStore` | Remembers a store across recompositions (uses `rememberSaveable` on Android) |
+| `rememberBoomerangStore` | Remembers a store with `rememberSaveable`, so it survives recompositions, the back stack and (on Android) configuration changes and process death |
 
 ## Requirements
 

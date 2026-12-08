@@ -96,9 +96,12 @@ the same key is *not* treated as an event.
 
 | Setup | Created by | Saved by | Survives configuration change | Survives process death |
 |---|---|---|---|---|
-| Compose: `CompositionHosted(Default)BoomerangStoreScope` | `rememberBoomerangStore` | Android: `rememberSaveable` with a `Saver` that uses `packState`/`restoreState`. iOS/Desktop: plain `remember` | Android: yes | Android only |
+| Compose: `CompositionHosted(Default)BoomerangStoreScope` | `rememberBoomerangStore` | `rememberSaveable` with a `Saver` that uses `packState`/`restoreState` (a `Bundle` on Android, in memory on iOS/Desktop) | Android: yes | Android only |
 | Activity: `BoomerangStoreHost` + `createOrRestoreDefaultBoomerangStore` / `saveDefaultBoomerangStoreState` | The Activity, in `onCreate` | `onSaveInstanceState` | yes | yes |
 | Mixed: `ActivityHostedBoomerangStoreScope` | The Activity (above), shared with Compose | The Activity | yes | yes |
+
+On every platform the Compose-hosted store also survives leaving the composition while its saveable state is kept,
+for example as a navigation destination on the back stack (`RememberBoomerangStoreTest`).
 
 `saveDefaultBoomerangStoreState` only supports `DefaultBoomerangStore`. A custom store has to be saved by its owner.
 
