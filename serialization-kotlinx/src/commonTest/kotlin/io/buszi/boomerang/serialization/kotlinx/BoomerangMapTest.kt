@@ -114,9 +114,9 @@ class BoomerangMapTest {
         assertEquals(2, list.size)
         // Key stored under "v"
         assertEquals("admin", list[0].getString("v"))
-        // Object fields stored directly
-        assertEquals(1L, list[1].getLong("id"))
-        assertEquals("Alice", list[1].getString("name"))
+        // Object stored as a nested Boomerang under "v"
+        assertEquals(1L, list[1].getBoomerang("v")?.getLong("id"))
+        assertEquals("Alice", list[1].getBoomerang("v")?.getString("name"))
     }
 
     @Serializable

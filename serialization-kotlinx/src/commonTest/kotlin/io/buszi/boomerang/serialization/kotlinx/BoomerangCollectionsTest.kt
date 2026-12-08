@@ -72,12 +72,12 @@ class BoomerangCollectionsTest {
         val back = BoomerangFormat.deserialize<Container>(boom)
         assertEquals(original, back)
 
-        // Representation: each element boomerang contains the object's fields (no "v" key)
+        // Representation: each element stores the object as a nested Boomerang under "v"
         val list = boom.getBoomerangsList("items")
         assertNotNull(list)
         assertEquals(2, list.size)
-        assertEquals(5L, list[0].getLong("id"))
-        assertEquals(6L, list[1].getLong("id"))
+        assertEquals(5L, list[0].getBoomerang("v")?.getLong("id"))
+        assertEquals(6L, list[1].getBoomerang("v")?.getLong("id"))
     }
 
     @Test

@@ -2,6 +2,9 @@ package io.buszi.boomerang.serialization.kotlinx
 
 import io.buszi.boomerang.core.Boomerang
 import io.buszi.boomerang.core.BoomerangConfig
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.serializer
@@ -50,27 +53,41 @@ open class BoomerangFormat(
     /**
      * Serializes the given value of type [T] into a [Boomerang].
      *
-     * - The reified type [T] must be `@Serializable` or have a registered serializer
-     *   in [serializersModule].
-     * - For collections and nested objects, structure is preserved using nested
-     *   `Boomerang` instances and lists.
+     * - The reified type [T] must be `@Serializable` or have a serializer registered in [serializersModule]
+     *   (for example a contextual one).
+     * - Objects keep their structure at any depth through nested `Boomerang` instances and lists.
+     *   The layout is described in `documentation/SERIALIZATION-FORMAT.md`.
      */
-    inline fun <reified T : Any> serialize(value: T): Boomerang {
-        val encoder = RootBoomerangEncoder(serializersModule)
-        encoder.encodeSerializableValue(serializer<T>(), value)
+    inline fun <reified T : Any> serialize(value: T): Boomerang =
+        serialize(serializersModule.serializer<T>(), value)
+
+    /**
+     * Serializes [value] into a [Boomerang] using an explicit [serializer].
+     */
+    fun <T> serialize(serializer: SerializationStrategy<T>, value: T): Boomerang {
+        val encoder = RootEncoder(serializersModule)
+        encoder.encodeSerializableValue(serializer, value)
         return encoder.boomerang
     }
 
     /**
      * Deserializes a value of type [T] from the provided [boomerang].
      *
-     * - Missing primitive values are read as their default values by the decoder.
-     * - For nested objects/lists, the structure created by [serialize] is expected.
+     * - A missing key reads as `null` for nullable properties, and as the class default for properties that
+     *   have one.
+     * - Throws [SerializationException] if a required value is missing, has a different type, or names an
+     *   unknown enum constant.
      */
-    inline fun <reified T : Any> deserialize(boomerang: Boomerang): T {
-        val decoder = RootBoomerangDecoder(boomerang, serializersModule)
-        return decoder.decodeSerializableValue(serializer<T>())
-    }
+    inline fun <reified T : Any> deserialize(boomerang: Boomerang): T =
+        deserialize(serializersModule.serializer<T>(), boomerang)
+
+    /**
+     * Deserializes a value from [boomerang] using an explicit [deserializer].
+     *
+     * @throws SerializationException if [boomerang] does not hold a valid value for [deserializer].
+     */
+    fun <T> deserialize(deserializer: DeserializationStrategy<T>, boomerang: Boomerang): T =
+        RootDecoder(serializersModule, boomerang).decodeSerializableValue(deserializer)
 
     /**
      * Default singleton-format and a lightweight builder API.

@@ -20,7 +20,7 @@ implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:<kotlinx-serial
 
 `BoomerangFormat` bridges Kotlinx Serialization and the Boomerang container. By default, the built-in format handles standard `@Serializable` classes out of the box.
 
-If you need polymorphism or custom serializers, configure a global format:
+Sealed classes work without any configuration. If you need open polymorphism (interfaces or abstract classes) or custom serializers, configure a global format:
 
 ```kotlin
 BoomerangConfig.format = BoomerangFormat {

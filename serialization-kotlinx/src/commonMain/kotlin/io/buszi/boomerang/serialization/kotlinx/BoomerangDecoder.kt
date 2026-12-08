@@ -1,166 +1,117 @@
 package io.buszi.boomerang.serialization.kotlinx
 
 import io.buszi.boomerang.core.Boomerang
-import io.buszi.boomerang.core.emptyBoomerang
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.encoding.AbstractDecoder
 import kotlinx.serialization.encoding.CompositeDecoder
-import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 
-@OptIn(ExperimentalSerializationApi::class)
 /**
- * Kotlinx Serialization decoder that reads values from a [Boomerang].
+ * Reads a value from a [Boomerang] written by [BoomerangEncoder]. It mirrors the encoder: every value is
+ * read from a slot ([source] plus [key]), and each nested structure gets its own child decoder.
  *
- * This is used internally by [BoomerangFormat.deserialize] and reconstructs objects from
- * the nested `Boomerang` containers and lists produced by the encoder. Although public,
- * this class is not generally intended for direct consumption by library users.
+ * Reading is strict. A missing or mistyped value throws [SerializationException]; it never quietly becomes a
+ * zero value. The one exception is a missing key for a nullable property, which reads as `null`, because
+ * that is how the encoder stores `null`.
  */
-class RootBoomerangDecoder(
-    val boomerang: Boomerang,
-    override val serializersModule: SerializersModule = EmptySerializersModule(),
+@OptIn(ExperimentalSerializationApi::class)
+internal sealed class BoomerangDecoder(
+    final override val serializersModule: SerializersModule,
 ) : AbstractDecoder() {
-    private var currentPropertyName: String? = null
-    private var currentIndex = 0
 
-    private fun getCurrentPropertyName(): String =
-        requireNotNull(currentPropertyName) { "Property name must be set before decoding a value" }
+    protected abstract val source: Boomerang
+    protected abstract val key: String
 
-    override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
-        if (currentIndex >= descriptor.elementsCount) return CompositeDecoder.DECODE_DONE
-        
-        val propertyName = descriptor.getElementName(currentIndex)
-        currentPropertyName = propertyName
-        
-        val index = currentIndex
-        currentIndex++
+    override fun decodeNotNullMark(): Boolean = source.contains(key)
+    override fun decodeNull(): Nothing? = null
+
+    override fun decodeString(): String = source.getString(key) ?: missing("String")
+    override fun decodeInt(): Int = source.getInt(key) ?: missing("Int")
+    override fun decodeLong(): Long = source.getLong(key) ?: missing("Long")
+    override fun decodeFloat(): Float = source.getFloat(key) ?: missing("Float")
+    override fun decodeDouble(): Double = source.getDouble(key) ?: missing("Double")
+    override fun decodeBoolean(): Boolean = source.getBoolean(key) ?: missing("Boolean")
+    override fun decodeByte(): Byte = source.getByte(key) ?: missing("Byte")
+    override fun decodeChar(): Char = source.getChar(key) ?: missing("Char")
+    override fun decodeShort(): Short = source.getShort(key) ?: missing("Short")
+
+    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int {
+        val name = source.getString(key) ?: missing(enumDescriptor.serialName)
+        val index = enumDescriptor.getElementIndex(name)
+        if (index == CompositeDecoder.UNKNOWN_NAME) {
+            throw SerializationException("'$name' under key '$key' is not a constant of ${enumDescriptor.serialName}")
+        }
         return index
     }
 
-    override fun decodeNotNullMark(): Boolean {
-        val propertyName = getCurrentPropertyName()
-        return boomerang.contains(propertyName)
+    override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder = when (descriptor.kind) {
+        StructureKind.LIST, StructureKind.MAP ->
+            CollectionDecoder(serializersModule, source.getBoomerangsList(key) ?: missing(descriptor.serialName))
+
+        else -> ObjectDecoder(serializersModule, source.getBoomerang(key) ?: missing(descriptor.serialName))
     }
 
-    override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder {
-        // If this is a list/collection, return a dedicated decoder for it
-        return when (descriptor.kind) {
-            is StructureKind.LIST, is StructureKind.MAP -> {
-                val listKey = currentPropertyName ?: ROOT_LIST_KEY
-                return ListDecoder(listKey)
+    private fun missing(expected: String): Nothing =
+        throw SerializationException("Expected $expected under key '$key', but it is missing or has a different type")
+}
+
+internal class RootDecoder(
+    serializersModule: SerializersModule,
+    override val source: Boomerang,
+) : BoomerangDecoder(serializersModule) {
+
+    override val key: String get() = ROOT_VALUE_KEY
+
+    override fun decodeElementIndex(descriptor: SerialDescriptor): Int =
+        error("The root value is not a structure; beginStructure returns a dedicated decoder")
+
+    override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder = when (descriptor.kind) {
+        StructureKind.LIST, StructureKind.MAP -> super.beginStructure(descriptor)
+        else -> ObjectDecoder(serializersModule, source)
+    }
+}
+
+private class ObjectDecoder(
+    serializersModule: SerializersModule,
+    override val source: Boomerang,
+) : BoomerangDecoder(serializersModule) {
+
+    private var nextIndex = 0
+    private var currentKey: String? = null
+
+    override val key: String
+        get() = checkNotNull(currentKey) { "decodeElementIndex must be called before decoding a property" }
+
+    override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
+        while (nextIndex < descriptor.elementsCount) {
+            val index = nextIndex++
+            val name = descriptor.getElementName(index)
+            // A missing key is null for a nullable property. Otherwise the property is skipped, so the class
+            // default is used, or kotlinx.serialization reports a MissingFieldException for a required one.
+            if (source.contains(name) || descriptor.getElementDescriptor(index).isNullable) {
+                currentKey = name
+                return index
             }
-            else -> {
-                // For root-level object, keep using this decoder
-                if (currentPropertyName == null) return this
-                // For nested object under a property, decode from the nested Boomerang stored under that key
-                val key = getCurrentPropertyName()
-                val nested = boomerang.getBoomerang(key) ?: emptyBoomerang()
-                RootBoomerangDecoder(nested, serializersModule)
-            }
         }
+        return CompositeDecoder.DECODE_DONE
     }
+}
 
-    override fun decodeString(): String {
-        return boomerang.getString(getCurrentPropertyName()) ?: ""
-    }
+private class CollectionDecoder(
+    serializersModule: SerializersModule,
+    private val elements: List<Boomerang>,
+) : BoomerangDecoder(serializersModule) {
 
-    override fun decodeInt(): Int {
-        return boomerang.getInt(getCurrentPropertyName()) ?: 0
-    }
+    private var nextIndex = 0
 
-    override fun decodeLong(): Long {
-        return boomerang.getLong(getCurrentPropertyName()) ?: 0L
-    }
+    override val source: Boomerang
+        get() = elements[nextIndex - 1]
 
-    override fun decodeFloat(): Float {
-        return boomerang.getFloat(getCurrentPropertyName()) ?: 0f
-    }
+    override val key: String get() = ELEMENT_VALUE_KEY
 
-    override fun decodeDouble(): Double {
-        return boomerang.getDouble(getCurrentPropertyName()) ?: 0.0
-    }
-
-    override fun decodeBoolean(): Boolean {
-        return boomerang.getBoolean(getCurrentPropertyName()) ?: false
-    }
-
-    override fun decodeByte(): Byte {
-        return boomerang.getByte(getCurrentPropertyName()) ?: 0
-    }
-
-    override fun decodeChar(): Char {
-        return boomerang.getChar(getCurrentPropertyName()) ?: '\u0000'
-    }
-
-    override fun decodeShort(): Short {
-        return boomerang.getShort(getCurrentPropertyName()) ?: 0
-    }
-
-    override fun decodeEnum(enumDescriptor: SerialDescriptor): Int {
-        val enumValue = boomerang.getString(getCurrentPropertyName()) ?: return 0
-        return (0 until enumDescriptor.elementsCount).firstOrNull { 
-            enumDescriptor.getElementName(it) == enumValue 
-        } ?: 0
-    }
-
-    override fun decodeNull(): Nothing? {
-        return null
-    }
-
-    override fun endStructure(descriptor: SerialDescriptor) {
-        // Reset the current property name and index when we're done with the structure
-        currentPropertyName = null
-        currentIndex = 0
-    }
-
-    private inner class ListDecoder(
-        propertyName: String,
-    ) : AbstractDecoder(), CompositeDecoder {
-        private val elements: List<Boomerang> = boomerang.getBoomerangsList(propertyName) ?: emptyList()
-        private var index: Int = 0
-        private var currentElement: Boomerang? = null
-
-        override val serializersModule: SerializersModule
-            get() = this@RootBoomerangDecoder.serializersModule
-
-        private fun element(): Boomerang = requireNotNull(currentElement) { "decodeElementIndex must be called before decoding an element" }
-
-        override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
-            if (index >= elements.size) return CompositeDecoder.DECODE_DONE
-            currentElement = elements[index]
-            val result = index
-            index++
-            return result
-        }
-
-        private fun key() = "v"
-
-        override fun decodeString(): String = element().getString(key()) ?: ""
-        override fun decodeInt(): Int = element().getInt(key()) ?: 0
-        override fun decodeLong(): Long = element().getLong(key()) ?: 0L
-        override fun decodeFloat(): Float = element().getFloat(key()) ?: 0f
-        override fun decodeDouble(): Double = element().getDouble(key()) ?: 0.0
-        override fun decodeBoolean(): Boolean = element().getBoolean(key()) ?: false
-        override fun decodeByte(): Byte = element().getByte(key()) ?: 0
-        override fun decodeChar(): Char = element().getChar(key()) ?: '\u0000'
-        override fun decodeShort(): Short = element().getShort(key()) ?: 0
-
-        override fun decodeEnum(enumDescriptor: SerialDescriptor): Int {
-            val enumValue = element().getString(key()) ?: return 0
-            return (0 until enumDescriptor.elementsCount).firstOrNull {
-                enumDescriptor.getElementName(it) == enumValue
-            } ?: 0
-        }
-
-        override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder {
-            // For object elements, delegate to a new RootBoomerangDecoder using the element boomerang
-            return RootBoomerangDecoder(element(), serializersModule)
-        }
-
-        override fun endStructure(descriptor: SerialDescriptor) {
-            // Nothing special; when LIST finishes, parent will continue
-        }
-    }
+    override fun decodeElementIndex(descriptor: SerialDescriptor): Int =
+        if (nextIndex < elements.size) nextIndex++ else CompositeDecoder.DECODE_DONE
 }
