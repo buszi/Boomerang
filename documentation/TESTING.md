@@ -15,8 +15,9 @@ On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolec
 
 ### How the Android host tests are set up
 
-- `plugins.multiplatform.library` (in `build-logic/convention`) enables `withHostTest` and adds JUnit and
-  Robolectric to `androidHostTest`.
+- Every library module (`plugins.multiplatform.library` and `plugins.android.library` in `build-logic/convention`)
+  enables `withHostTest` and adds JUnit and Robolectric to `androidHostTest`. So `fragment` tests can go in
+  `fragment/src/androidHostTest` without any build changes.
 - Every test class in `commonTest` extends **`PlatformTest`**: an `expect abstract class` with an Android actual
   annotated `@RunWith(RobolectricTestRunner::class)` and empty actuals for Desktop and iOS. Each module with
   tests has its own copy (`core`, `serialization-kotlinx`). **A test class that doesn't extend it fails on Android**

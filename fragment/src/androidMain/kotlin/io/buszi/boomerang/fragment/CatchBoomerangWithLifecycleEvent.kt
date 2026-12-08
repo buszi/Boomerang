@@ -13,7 +13,7 @@ import io.buszi.boomerang.core.eventBoomerangCatcher
  * Extension function for Fragment that sets up a lifecycle observer to catch a boomerang value when a specific lifecycle event occurs.
  * This function should be called in the Fragment's onCreate method to not multiply the observers.
  * The observer will try to catch the value when the specified lifecycle event occurs and will remove itself when the fragment is destroyed.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param key The key to try to catch the value for
  * @param lifecycleEvent The lifecycle event that triggers the catch attempt (default is ON_START)
@@ -52,7 +52,7 @@ public fun Fragment.catchBoomerangWithLifecycleEvent(
  * Extension function for Fragment that sets up a lifecycle observer to catch a boomerang value when a specific lifecycle event occurs.
  * This is an inline version that accepts a lambda function instead of a BoomerangCatcher.
  * This function should be called in the Fragment's onCreate method to not multiply the observers.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param key The key to try to catch the value for
  * @param lifecycleEvent The lifecycle event that triggers the catch attempt (default is ON_START)
@@ -82,7 +82,7 @@ public inline fun Fragment.catchBoomerangWithLifecycleEvent(
  * simple event notifications without additional data.
  * 
  * This function should be called in the Fragment's onCreate method to not multiply the observers.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/androidMain/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param key The event key to catch
  * @param lifecycleEvent The lifecycle event that triggers the catch attempt (default is ON_START)

@@ -1,6 +1,7 @@
 package io.buszi.boomerang.serialization.kotlinx
 
 import io.buszi.boomerang.core.emptyBoomerang
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.MissingFieldException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -139,6 +140,7 @@ class StructureRoundTripTest : PlatformTest() {
         assertEquals(Defaults(1, "fallback", null), BoomerangFormat.deserialize<Defaults>(boomerang))
     }
 
+    @OptIn(ExperimentalSerializationApi::class) // MissingFieldException
     @Test
     fun missing_required_key_throws() {
         assertFailsWith<MissingFieldException> {

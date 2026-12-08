@@ -12,7 +12,7 @@ import io.buszi.boomerang.core.eventBoomerangCatcher
 /**
  * A Composable effect that tries to catch a boomerang value from the BoomerangStore when a specific lifecycle event occurs.
  * This effect is typically used to process data that was stored in the BoomerangStore when the UI becomes visible.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullComposePreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/commonMain/kotlin/io/buszi/boomerang/ComposePreviewApp.kt)
  *
  * @param key The key to try to catch the value for
  * @param lifecycleEvent The lifecycle event that triggers the catch attempt (default is ON_START)
@@ -38,7 +38,7 @@ public fun CatchBoomerangLifecycleEffect(
  * A Composable effect that tries to catch a boomerang value from the BoomerangStore when a specific lifecycle event occurs.
  * This is an inline version that accepts a lambda function instead of a BoomerangCatcher.
  * This effect is typically used to process data that was stored in the BoomerangStore when the UI becomes visible.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullComposePreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/commonMain/kotlin/io/buszi/boomerang/ComposePreviewApp.kt)
  *
  * @param key The key to try to catch the value for
  * @param lifecycleEvent The lifecycle event that triggers the catch attempt (default is ON_START)

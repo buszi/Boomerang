@@ -85,8 +85,7 @@ class FragmentA : Fragment(R.layout.fragment_a_layout) {
                 // Update the UI if the view is available
                 updateResultText()
             }
-            // Return true to indicate that the value was caught and should be removed from the store
-            true
+            // The lambda overload always consumes the value; use a BoomerangCatcher to decide per value
         }
 
         // TEST CASE 5: Test event handling

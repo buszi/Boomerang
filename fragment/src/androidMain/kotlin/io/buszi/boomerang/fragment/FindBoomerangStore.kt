@@ -7,7 +7,7 @@ import io.buszi.boomerang.core.BoomerangStoreHost
 /**
  * Extension function for Fragment that finds a BoomerangStore by looking for a BoomerangStoreHost in the Fragment's activity.
  * This function is used to access the BoomerangStore from a Fragment.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @return The BoomerangStore from the hosting Activity
  * @throws IllegalStateException if the Fragment is not attached to an Activity, if the Activity does not implement BoomerangStoreHost, or if the BoomerangStore is not initialized

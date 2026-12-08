@@ -14,7 +14,7 @@ private const val DEFAULT_BOOMERANG_STORE_STATE_KEY = "default_boomerang_store_s
 /**
  * Extension function for BoomerangStoreHost that creates a new DefaultBoomerangStore or restores one from a saved state.
  * This function is typically called in a lifecycle-aware component's onCreate method (f.e. Activity) to initialize or restore the DefaultBoomerangStore.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param savedInstanceState The Bundle containing the saved state, or null if there is no saved state
  */
@@ -30,7 +30,7 @@ public fun BoomerangStoreHost.createOrRestoreDefaultBoomerangStore(savedInstance
 /**
  * Extension function for BoomerangStoreHost that saves the state of a DefaultBoomerangStore to a Bundle.
  * This function is typically called in a lifecycle-aware component's onSaveInstanceState method (f.e. Activity) to save the DefaultBoomerangStore's state.
- * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/main/java/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
+ * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param outState The Bundle to save the state to
  * @throws IllegalStateException if the BoomerangStore is not a DefaultBoomerangStore

@@ -80,6 +80,19 @@ fun Project.configureLibrary(kotlin: KotlinMultiplatformExtension, android: Kotl
     enableAbiValidation(kotlin)
     // Every public declaration states its visibility and return type, so nothing becomes public API by accident
     kotlin.explicitApi()
+    kotlin.compilerOptions.freeCompilerArgs.addAll(
+        // expect/actual classes are Beta, but stable enough for us (Boomerang, PlatformTest)
+        "-Xexpect-actual-classes",
+        // The old languageVersion is intentional (see targetConsumerKotlinVersion), so don't warn about it
+        "-Xsuppress-version-warnings",
+    )
+
+    kotlin.sourceSets.matching { it.name == "androidHostTest" }.configureEach {
+        dependencies {
+            implementation(libs.findLibrary("junit").get())
+            implementation(libs.findLibrary("robolectric").get())
+        }
+    }
 
     (kotlin as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
         compilations.configureEach {
@@ -89,6 +102,8 @@ fun Project.configureLibrary(kotlin: KotlinMultiplatformExtension, android: Kotl
         }
         compileSdk { catalogCompileSdk(libs) }
         minSdk = libs.findVersionInt("minSdk")
+        // Android unit tests on the JVM (androidHostTest, and commonTest where there are other targets), with Robolectric
+        withHostTest { isIncludeAndroidResources = true }
         android()
     }
 }
