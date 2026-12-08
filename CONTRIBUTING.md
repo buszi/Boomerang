@@ -44,7 +44,8 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 ```bash
 ./gradlew build                                   # build everything
 ./gradlew :core:build                             # one module
-./gradlew :core:desktopTest :serialization-kotlinx:desktopTest   # fast unit tests (what CI runs first)
+./gradlew :core:desktopTest :serialization-kotlinx:desktopTest   # fast unit tests on the JVM
+./gradlew :core:testAndroidHostTest :serialization-kotlinx:testAndroidHostTest   # same tests on Android (Robolectric)
 ./gradlew :core:allTests                          # all targets incl. iOS simulator (macOS)
 ./gradlew :app:connectedAndroidTest               # UI tests, needs an emulator
 ./gradlew :app:run                                # sample app on Desktop
@@ -64,7 +65,7 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 
 ## Before you open a pull request
 
-- [ ] `./gradlew :core:desktopTest :serialization-kotlinx:desktopTest` passes
+- [ ] `./gradlew :core:desktopTest :serialization-kotlinx:desktopTest :core:testAndroidHostTest :serialization-kotlinx:testAndroidHostTest` passes
 - [ ] New behaviour or bug fixes have tests ([Testing](documentation/TESTING.md) explains where they go)
 - [ ] `allTests` passes on a Mac if you changed `iosMain`, `expect`/`actual` code or serialization
 - [ ] `./gradlew :app:connectedAndroidTest` passes if you changed `compose`, `fragment` or lifecycle behaviour

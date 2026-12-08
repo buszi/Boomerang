@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class BoomerangConfigTest {
+class BoomerangConfigTest : PlatformTest() {
 
     @AfterTest
     fun tearDown() {

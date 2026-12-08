@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class NestedObjectsTest {
+class NestedObjectsTest : PlatformTest() {
 
     @Serializable
     data class User(val id: Long)

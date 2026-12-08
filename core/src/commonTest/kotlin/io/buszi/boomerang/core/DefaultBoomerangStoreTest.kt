@@ -7,7 +7,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class DefaultBoomerangStoreTest {
+class DefaultBoomerangStoreTest : PlatformTest() {
 
     @Test
     fun storeAndGetValue() {

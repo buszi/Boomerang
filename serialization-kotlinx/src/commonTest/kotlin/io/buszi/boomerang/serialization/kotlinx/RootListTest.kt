@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-class RootListTest {
+class RootListTest : PlatformTest() {
 
     @Test
     fun roundtrip_root_list_of_ints() {

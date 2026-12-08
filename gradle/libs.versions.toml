@@ -17,6 +17,7 @@ compose-multiplatform = "1.9.1"
 
 # Testing
 junit = "4.13.2"
+robolectric = "4.18.1"
 androidx-test = "1.7.0"
 espresso = "3.7.0"
 
@@ -34,6 +35,7 @@ kotlin-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serializat
 
 # Testing dependencies
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidx-test" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidx-test" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }

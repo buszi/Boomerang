@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class BoomerangCollectionsTest {
+class BoomerangCollectionsTest : PlatformTest() {
 
     @Serializable
     data class SomeResult(val ids: List<Long>)

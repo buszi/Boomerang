@@ -17,7 +17,7 @@ import kotlin.test.assertNotNull
  * Round trips for nesting at any depth, polymorphism, collections inside collections and nulls,
  * plus the decoder's handling of missing and invalid data.
  */
-class StructureRoundTripTest {
+class StructureRoundTripTest : PlatformTest() {
 
     private inline fun <reified T : Any> assertRoundTrip(value: T, format: BoomerangFormat = BoomerangFormat) {
         assertEquals(value, format.deserialize<T>(format.serialize(value)))

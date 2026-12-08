@@ -14,7 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class KotlinxSerializationBoomerangCatcherTest {
+class KotlinxSerializationBoomerangCatcherTest : PlatformTest() {
 
     @Serializable data class Selection(val itemId: String, val quantity: Int)
     @Serializable data class Other(val count: Long)

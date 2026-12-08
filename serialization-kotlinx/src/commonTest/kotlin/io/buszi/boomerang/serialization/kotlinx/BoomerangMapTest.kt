@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class BoomerangMapTest {
+class BoomerangMapTest : PlatformTest() {
 
     @Serializable
     data class StringIntMap(val tags: Map<String, Int>)

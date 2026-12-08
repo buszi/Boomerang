@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-class ExtensionsTest {
+class ExtensionsTest : PlatformTest() {
 
     @Test
     fun storeValueWithBuilderCreatesAndStoresBoomerang() {

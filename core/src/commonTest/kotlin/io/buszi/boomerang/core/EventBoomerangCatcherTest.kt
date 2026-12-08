@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class EventBoomerangCatcherTest {
+class EventBoomerangCatcherTest : PlatformTest() {
 
     @Test
     fun catchesMatchingEvent() {

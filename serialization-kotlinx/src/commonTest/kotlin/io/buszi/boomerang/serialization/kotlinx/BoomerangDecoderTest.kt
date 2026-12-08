@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class BoomerangDecoderTest {
+class BoomerangDecoderTest : PlatformTest() {
 
     enum class TestEnum {
         SMTH

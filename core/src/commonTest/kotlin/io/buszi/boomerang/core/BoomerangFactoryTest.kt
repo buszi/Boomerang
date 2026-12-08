@@ -7,7 +7,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class BoomerangFactoryTest {
+class BoomerangFactoryTest : PlatformTest() {
 
     @Test
     fun buildBoomerangCreatesAndConfigures() {
@@ -116,7 +116,8 @@ class BoomerangFactoryTest {
     @Test
     fun boomerangOfWithUnsupportedTypeThrows() {
         assertFailsWith<IllegalStateException> {
-            boomerangOf("bad" to listOf(1, 2, 3))
+            // Not a supported type on any platform (lists are java.io.Serializable, which Android accepts)
+            boomerangOf("bad" to Any())
         }
     }
 }

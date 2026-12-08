@@ -7,7 +7,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class MapBoomerangTest {
+class MapBoomerangTest : PlatformTest() {
 
     @Test
     fun putAndGetString() {
