@@ -9,8 +9,12 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.plugins.PluginManager
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.testing.Test
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.withType
 import org.gradle.plugin.use.PluginDependency
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
@@ -23,6 +27,9 @@ import java.util.Optional
 
 val JDK_VERSION = JavaVersion.VERSION_17
 val JVM_TARGET = JvmTarget.JVM_17
+
+/** Java version for Robolectric host tests: they run on Android SDK 37 (compileSdk), which needs Java 21 */
+const val ROBOLECTRIC_JAVA_VERSION = 21
 
 val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -92,6 +99,15 @@ fun Project.configureLibrary(kotlin: KotlinMultiplatformExtension, android: Kotl
             implementation(libs.findLibrary("junit").get())
             implementation(libs.findLibrary("robolectric").get())
         }
+    }
+
+    // Robolectric runs the host tests on compileSdk (37), and that Android SDK needs Java 21. Run only those
+    // tests on a Java 21 toolchain (downloaded if missing), so the build itself and the libraries stay on Java 17
+    val hostTestJava = extensions.getByType<JavaToolchainService>().launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(ROBOLECTRIC_JAVA_VERSION))
+    }
+    tasks.withType<Test>().matching { it.name.endsWith("AndroidHostTest") }.configureEach {
+        javaLauncher.set(hostTestJava)
     }
 
     (kotlin as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {

@@ -15,7 +15,8 @@ This is the starting point for anyone changing Boomerang. For how to *use* the l
 
 ## Prerequisites
 
-- **JDK 17 or newer** (the build targets JVM 17; CI uses Temurin 17)
+- **JDK 17 or newer** (the build targets JVM 17; CI uses Temurin 17). The Robolectric host tests run on a Java 21
+  toolchain, which Gradle downloads if you don't have one
 - **Android SDK**. Point `local.properties` at it (`sdk.dir=…`), or set `ANDROID_HOME`. AGP downloads the
   `compileSdk` platform itself if it's missing.
 - **macOS with Xcode**, only for iOS targets (compiling, simulator tests, the `iosApp` sample)

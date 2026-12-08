@@ -26,6 +26,8 @@ On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolec
 - `compose` runs Compose UI tests (`runComposeUiTest`) on all three platforms. On Android they need
   `ui-test-manifest` and a current Espresso (Compose's own Espresso 3.5 crashes on Robolectric's newer SDKs). On
   Desktop they need the rendering runtime for the current OS; `compose/build.gradle.kts` picks it.
+- Host tests run on Android SDK 37 (`compileSdk`), which needs Java 21, so they use a Java 21 toolchain even when
+  Gradle runs on 17. Without it every test class fails with "Android SDK 37 requires Java 21".
 - The first run downloads Robolectric's Android framework jar into `~/.m2`. Later runs take about 2 seconds per module.
 
 ## Running tests
