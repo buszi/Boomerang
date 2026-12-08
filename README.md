@@ -69,23 +69,23 @@ Add the modules you need to your `build.gradle.kts`:
 
 ```kotlin
 // Core (required by all modules)
-implementation("io.github.buszi.boomerang:core:1.6.0")
+implementation("io.github.buszi.boomerang:core:1.7.0")
 
 // Compose integration
-implementation("io.github.buszi.boomerang:compose:1.6.0")
+implementation("io.github.buszi.boomerang:compose:1.7.0")
 
 // Kotlinx Serialization integration
-implementation("io.github.buszi.boomerang:serialization-kotlinx:1.6.0")
+implementation("io.github.buszi.boomerang:serialization-kotlinx:1.7.0")
 
 // Compose + Serialization (lifecycle-aware catching of @Serializable objects)
-implementation("io.github.buszi.boomerang:compose-serialization-kotlinx:1.6.0")
+implementation("io.github.buszi.boomerang:compose-serialization-kotlinx:1.7.0")
 ```
 
 **Fragment users (Android only):**
 
 ```kotlin
-implementation("io.github.buszi.boomerang:fragment:1.6.0")
-implementation("io.github.buszi.boomerang:fragment-serialization-kotlinx:1.6.0")
+implementation("io.github.buszi.boomerang:fragment:1.7.0")
+implementation("io.github.buszi.boomerang:fragment-serialization-kotlinx:1.7.0")
 ```
 
 The serialization modules bring in the `kotlinx-serialization-core` runtime. To mark your own classes `@Serializable`, apply the [Kotlin serialization plugin](https://github.com/Kotlin/kotlinx.serialization#setup) (`kotlin("plugin.serialization")`) to your module.
