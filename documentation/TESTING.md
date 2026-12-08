@@ -89,4 +89,4 @@ an Android application in a Kotlin Multiplatform module.
 ```
 
 For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run it on an Apple silicon simulator or a device.
-Compose Multiplatform no longer supports Intel simulators.
+Intel simulators (`iosX64`) aren't supported.

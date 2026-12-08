@@ -299,7 +299,7 @@ The sample app covers Compose navigation (Android, Desktop, iOS) and Fragment na
 
 ## Requirements
 
-- Android API 21+ (`minSdk`), JVM 17+ for Desktop, iOS (`iosArm64`, `iosX64`, `iosSimulatorArm64`)
+- Android API 21+ (`minSdk`), JVM 17+ for Desktop, iOS devices and Apple silicon simulators (`iosArm64`, `iosSimulatorArm64`)
 - Kotlin 2.2 or newer
 
 Boomerang depends on these versions, which are the minimums your app gets. Newer versions in your app are fine:

@@ -17,7 +17,6 @@ class KotlinMultiplatformLibraryPlugin : Plugin<Project> {
         kotlin.jvm("desktop")
 
         kotlin.applyDefaultHierarchyTemplate()
-        kotlin.iosX64()
         kotlin.iosArm64()
         kotlin.iosSimulatorArm64()
     }

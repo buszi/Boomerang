@@ -37,7 +37,6 @@ class KotlinMultiplatformApplicationPlugin : Plugin<Project> {
             jvm("desktop")
 
             applyDefaultHierarchyTemplate()
-            // No iosX64: Compose Multiplatform no longer publishes it (the libraries still support it)
             listOf(
                 iosArm64(),
                 iosSimulatorArm64(),
