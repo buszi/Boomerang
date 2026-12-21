@@ -18,7 +18,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getString(key: String): String? {
         val value = map[key] as? String
-        logger?.log("MapBoomerang", "Retrieved String value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved String value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -29,7 +29,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getInt(key: String): Int? {
         val value = map[key] as? Int
-        logger?.log("MapBoomerang", "Retrieved Int value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Int value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -40,7 +40,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getLong(key: String): Long? {
         val value = map[key] as? Long
-        logger?.log("MapBoomerang", "Retrieved Long value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Long value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -51,7 +51,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getFloat(key: String): Float? {
         val value = map[key] as? Float
-        logger?.log("MapBoomerang", "Retrieved Float value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Float value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -62,7 +62,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getDouble(key: String): Double? {
         val value = map[key] as? Double
-        logger?.log("MapBoomerang", "Retrieved Double value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Double value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -73,7 +73,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getBoolean(key: String): Boolean? {
         val value = map[key] as? Boolean
-        logger?.log("MapBoomerang", "Retrieved Boolean value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Boolean value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -109,7 +109,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getByte(key: String): Byte? {
         val value = map[key] as? Byte
-        logger?.log("MapBoomerang", "Retrieved Byte value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Byte value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -131,7 +131,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getChar(key: String): Char? {
         val value = map[key] as? Char
-        logger?.log("MapBoomerang", "Retrieved Char value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Char value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -142,7 +142,7 @@ public class MapBoomerang : Boomerang {
 
     override fun getShort(key: String): Short? {
         val value = map[key] as? Short
-        logger?.log("MapBoomerang", "Retrieved Short value for key: $key, value: $value")
+        logger?.log("MapBoomerang", "Retrieved Short value for key: $key, found: ${value != null}")
         return value
     }
 

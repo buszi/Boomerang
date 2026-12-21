@@ -41,6 +41,8 @@ public inline fun <reified T : @Serializable Any> BoomerangStore.storeValue(valu
  * @param T The type of serializable object to retrieve
  * @param key The unique identifier for the stored value
  * @return The deserialized object of type [T], or null if no value is found for the given key
+ * @throws kotlinx.serialization.SerializationException if the stored value is not a valid [T], for example a value of
+ * another type. Catchers such as `kotlinxSerializationBoomerangCatcher` leave such a value in the store instead.
  */
 public inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(key: String): T? {
     val boomerang = getValue(key) ?: return null
@@ -55,6 +57,8 @@ public inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable
  *
  * @param T The type of serializable object to retrieve
  * @return The deserialized object of type [T], or null if no value is stored under [serializableKeyOf] for [T]
+ * @throws kotlinx.serialization.SerializationException if the stored value is not a valid [T], for example a value of
+ * another type. Catchers such as `kotlinxSerializationBoomerangCatcher` leave such a value in the store instead.
  */
 public inline fun <reified T : @Serializable Any> BoomerangStore.getSerializable(): T? {
     val boomerang = getValue(serializableKeyOf<T>()) ?: return null
@@ -83,6 +87,8 @@ public inline fun <reified T : @Serializable Any> Boomerang.putSerializable(key:
  * @param T The type of serializable object to retrieve
  * @param key The unique identifier for the stored value
  * @return The deserialized object of type [T], or null if no value is found for the given key
+ * @throws kotlinx.serialization.SerializationException if the stored value is not a valid [T], for example a value of
+ * another type. Catchers such as `kotlinxSerializationBoomerangCatcher` leave such a value in the store instead.
  */
 public inline fun <reified T : @Serializable Any> Boomerang.getSerializable(key: String): T? {
     val boomerang = getBoomerang(key) ?: return null

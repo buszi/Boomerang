@@ -31,6 +31,16 @@ public object BoomerangConfig {
      */
     public var logger: BoomerangLogger? = null
 
+    /**
+     * Configures Boomerang in one block, for example at app start:
+     * ```
+     * BoomerangConfig {
+     *     logger = BoomerangLogger.PRINT_LOGGER
+     * }
+     * ```
+     *
+     * @param block Sets the configuration properties
+     */
     public operator fun invoke(block: BoomerangConfig.() -> Unit) {
         block()
     }

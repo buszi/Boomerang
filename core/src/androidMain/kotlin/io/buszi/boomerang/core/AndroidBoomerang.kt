@@ -1,6 +1,5 @@
 package io.buszi.boomerang.core
 
-import android.os.Build
 import android.os.Bundle
 import io.buszi.boomerang.core.BoomerangConfig.logger
 
@@ -21,7 +20,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getString(key: String): String? {
         val value = bundle.getString(key)
-        logger?.log("AndroidBoomerang", "Retrieved String value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved String value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -32,7 +31,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getInt(key: String): Int? {
         val value = typedValue<Int>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Int value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Int value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -43,7 +42,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getLong(key: String): Long? {
         val value = typedValue<Long>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Long value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Long value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -54,7 +53,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getFloat(key: String): Float? {
         val value = typedValue<Float>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Float value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Float value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -65,7 +64,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getDouble(key: String): Double? {
         val value = typedValue<Double>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Double value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Double value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -76,7 +75,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getBoolean(key: String): Boolean? {
         val value = typedValue<Boolean>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Boolean value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Boolean value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -99,12 +98,13 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
     }
 
     override fun getBoomerangsList(key: String): List<Boomerang>? {
-        val value = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            bundle.getParcelableArrayList(key, Bundle::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            bundle.getParcelableArrayList(key)
-        }
+        // Read the raw list: a list put into the Bundle directly can hold anything, and the typed getters don't check
+        // the elements of a list that wasn't parceled. Like MapBoomerang, it is a list of Boomerangs only if every
+        // element is one.
+        val uncheckedValue = typedValue<List<*>>(key)
+        val value = uncheckedValue
+            ?.filterIsInstance<Bundle>()
+            ?.takeIf { it.size == uncheckedValue.size }
             ?.map(::AndroidBoomerang)
         logger?.log("AndroidBoomerang", "Retrieved list of Boomerangs of size ${value?.size} for key: $key, exists: ${value != null}")
         return value
@@ -117,7 +117,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getByte(key: String): Byte? {
         val value = typedValue<Byte>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Byte value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Byte value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -139,7 +139,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getChar(key: String): Char? {
         val value = typedValue<Char>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Char value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Char value for key: $key, found: ${value != null}")
         return value
     }
 
@@ -150,7 +150,7 @@ public class AndroidBoomerang(public val bundle: Bundle = Bundle()) : Boomerang 
 
     override fun getShort(key: String): Short? {
         val value = typedValue<Short>(key)
-        logger?.log("AndroidBoomerang", "Retrieved Short value for key: $key, value: $value")
+        logger?.log("AndroidBoomerang", "Retrieved Short value for key: $key, found: ${value != null}")
         return value
     }
 
