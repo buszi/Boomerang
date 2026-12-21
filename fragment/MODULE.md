@@ -24,18 +24,20 @@ class MainActivity : AppCompatActivity(), BoomerangStoreHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        createOrRestoreDefaultBoomerangStore(savedInstanceState)
+        createOrRestoreBoomerangStore(savedInstanceState) { DefaultBoomerangStore() }
         setContentView(R.layout.activity_main)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        saveDefaultBoomerangStoreState(outState)
+        saveBoomerangStoreState(outState)
     }
 }
 ```
 
-This creates a `DefaultBoomerangStore` and makes it available to all Fragments in the Activity. The store's state is preserved across configuration changes and process death.
+This creates a `DefaultBoomerangStore` and makes it available to all Fragments in the Activity. The store's state is preserved across configuration changes and process death. Any store works the same way: `init` creates it, and it is restored from what its `packState()` saved, so `init` has to create the same kind of store every time.
+
+`createOrRestoreDefaultBoomerangStore` and `saveDefaultBoomerangStoreState` are deprecated in favour of these two. They save the same state, so switching doesn't lose it.
 
 ## Usage
 
@@ -126,8 +128,8 @@ store.tryConsumeValue("some_key") { boomerang ->
 | `findBoomerangStore()` | Finds the `BoomerangStore` from the hosting Activity |
 | `catchBoomerangWithLifecycleEvent` | Catches a result at a lifecycle event |
 | `catchEventBoomerangWithLifecycleEvent` | Catches an event notification at a lifecycle event |
-| `createOrRestoreDefaultBoomerangStore` | Creates or restores a `DefaultBoomerangStore` in a `BoomerangStoreHost` |
-| `saveDefaultBoomerangStoreState` | Saves store state to a `Bundle` for process death survival |
+| `createOrRestoreBoomerangStore` | Creates the store of a `BoomerangStoreHost` with `init`, and restores its saved state |
+| `saveBoomerangStoreState` | Saves the store's state to a `Bundle` for configuration changes and process death |
 
 ## Requirements
 

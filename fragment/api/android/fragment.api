@@ -11,6 +11,11 @@ public final class io/buszi/boomerang/fragment/FindBoomerangStoreKt {
 	public static final fun findBoomerangStore (Landroidx/fragment/app/Fragment;)Lio/buszi/boomerang/core/BoomerangStore;
 }
 
+public final class io/buszi/boomerang/fragment/HostedBoomerangStoreStateRestorationKt {
+	public static final fun createOrRestoreBoomerangStore (Lio/buszi/boomerang/core/BoomerangStoreHost;Landroid/os/Bundle;Lkotlin/jvm/functions/Function0;)V
+	public static final fun saveBoomerangStoreState (Lio/buszi/boomerang/core/BoomerangStoreHost;Landroid/os/Bundle;)V
+}
+
 public final class io/buszi/boomerang/fragment/HostedDefaultBoomerangStoreStateRestorationKt {
 	public static final fun createOrRestoreDefaultBoomerangStore (Lio/buszi/boomerang/core/BoomerangStoreHost;Landroid/os/Bundle;)V
 	public static final fun saveDefaultBoomerangStoreState (Lio/buszi/boomerang/core/BoomerangStoreHost;Landroid/os/Bundle;)V

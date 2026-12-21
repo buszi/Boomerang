@@ -97,13 +97,17 @@ the same key is *not* treated as an event.
 | Setup | Created by | Saved by | Survives configuration change | Survives process death |
 |---|---|---|---|---|
 | Compose: `CompositionHosted(Default)BoomerangStoreScope` | `rememberBoomerangStore` | `rememberSaveable` with a `Saver` that uses `packState`/`restoreState` (a `Bundle` on Android, in memory on iOS/Desktop) | Android: yes | Android only |
-| Activity: `BoomerangStoreHost` + `createOrRestoreDefaultBoomerangStore` / `saveDefaultBoomerangStoreState` | The Activity, in `onCreate` | `onSaveInstanceState` | yes | yes |
+| Activity: `BoomerangStoreHost` + `createOrRestoreBoomerangStore` / `saveBoomerangStoreState` | The Activity, in `onCreate` | `onSaveInstanceState` | yes | yes |
 | Mixed: `ActivityHostedBoomerangStoreScope` | The Activity (above), shared with Compose | The Activity | yes | yes |
 
 On every platform the Compose-hosted store also survives leaving the composition while its saveable state is kept,
 for example as a navigation destination on the back stack (`RememberBoomerangStoreTest`).
 
-`saveDefaultBoomerangStoreState` only supports `DefaultBoomerangStore`. A custom store has to be saved by its owner.
+`createOrRestoreBoomerangStore(savedInstanceState, init)` and `saveBoomerangStoreState` work for any store, the same way
+`rememberBoomerangStore(init)` does in Compose: the state is what `packState()` returns, and it is restored into
+`init()`. So `init` has to create the same kind of store every time. The older `createOrRestoreDefaultBoomerangStore`
+and `saveDefaultBoomerangStoreState` are deprecated wrappers that use the same `Bundle` key, so apps can switch
+without losing saved state. The deprecated save still throws for a store that isn't a `DefaultBoomerangStore`.
 
 ## Catching on lifecycle events
 

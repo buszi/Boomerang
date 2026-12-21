@@ -116,13 +116,13 @@ class MainActivity : AppCompatActivity(), BoomerangStoreHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        createOrRestoreDefaultBoomerangStore(savedInstanceState)
+        createOrRestoreBoomerangStore(savedInstanceState) { DefaultBoomerangStore() }
         setContentView(R.layout.activity_main)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        saveDefaultBoomerangStoreState(outState)
+        saveBoomerangStoreState(outState)
     }
 }
 ```

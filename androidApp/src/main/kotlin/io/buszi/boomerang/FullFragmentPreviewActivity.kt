@@ -7,15 +7,16 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import io.buszi.boomerang.core.BoomerangStore
 import io.buszi.boomerang.core.BoomerangStoreHost
+import io.buszi.boomerang.core.DefaultBoomerangStore
 import io.buszi.boomerang.core.boomerangOf
 import io.buszi.boomerang.databinding.FragmentALayoutBinding
 import io.buszi.boomerang.databinding.FragmentBLayoutBinding
 import io.buszi.boomerang.databinding.FragmentCLayoutBinding
 import io.buszi.boomerang.fragment.catchBoomerangWithLifecycleEvent
 import io.buszi.boomerang.fragment.catchEventBoomerangWithLifecycleEvent
-import io.buszi.boomerang.fragment.createOrRestoreDefaultBoomerangStore
+import io.buszi.boomerang.fragment.createOrRestoreBoomerangStore
 import io.buszi.boomerang.fragment.findBoomerangStore
-import io.buszi.boomerang.fragment.saveDefaultBoomerangStoreState
+import io.buszi.boomerang.fragment.saveBoomerangStoreState
 import io.buszi.boomerang.fragment.serialization.kotlinx.consumeSerializableWithLifecycleEvent
 import io.buszi.boomerang.serialization.kotlinx.storeValue
 import kotlinx.serialization.Serializable
@@ -36,7 +37,7 @@ class FullFragmentPreviewActivity : AppCompatActivity(), BoomerangStoreHost {
         super.onCreate(savedInstanceState)
         // Create or restore the BoomerangStore from the saved instance state
         // This is essential for TEST CASE 2: Persisting navigation results across configuration changes
-        createOrRestoreDefaultBoomerangStore(savedInstanceState)
+        createOrRestoreBoomerangStore(savedInstanceState) { DefaultBoomerangStore() }
         setContentView(R.layout.full_fragment_preview_activity_layout)
     }
 
@@ -44,7 +45,7 @@ class FullFragmentPreviewActivity : AppCompatActivity(), BoomerangStoreHost {
         super.onSaveInstanceState(outState)
         // Save the BoomerangStore state to the outState bundle
         // This is essential for TEST CASE 2: Persisting navigation results across configuration changes
-        saveDefaultBoomerangStoreState(outState)
+        saveBoomerangStoreState(outState)
     }
 }
 
