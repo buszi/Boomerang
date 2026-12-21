@@ -64,6 +64,25 @@ class CheckoutFlowFragment : Fragment(), BoomerangStoreHost {
 
 Compose content in such a Fragment doesn't see its store: `ActivityHostedBoomerangStoreScope` only looks at the Activity.
 
+### Catching on visible screens (experimental)
+
+By default a result is caught on the catching Fragment's lifecycle event. A Fragment that stays visible while a result
+is stored, for example a list pane next to a detail pane, or a Fragment under a `DialogFragment` (it stays `RESUMED`),
+only gets it the next time it starts. To catch it right away, create an `ObservableBoomerangStore` in the host:
+
+```kotlin
+@OptIn(ExperimentalBoomerangApi::class)
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    createOrRestoreBoomerangStore(savedInstanceState) { ObservableBoomerangStore() }
+    setContentView(R.layout.activity_main)
+}
+```
+
+The catching functions don't change. A Fragment starts catching on changes after its lifecycle event first happens, and
+keeps watching the store it found then. See [Catching on visible screens](https://github.com/buszi/Boomerang/blob/main/core/MODULE.md#catching-on-visible-screens-experimental) in the core guide for how it works,
+the opt-in and the plan for 2.0.0.
+
 ## Usage
 
 ### Accessing the store

@@ -50,6 +50,7 @@ It works with any navigation library -- Jetpack Navigation, Voyager, Decompose, 
 - Lightweight with minimal dependencies
 - Mixed Compose + Fragment projects supported
 - Simple event notifications for cases where you don't need data
+- Experimental: catch results on screens that stay visible (two panes, bottom sheets, dialogs)
 
 ## Platform Support
 
@@ -264,6 +265,23 @@ catchEventBoomerangWithLifecycleEvent("refresh_needed") {
     // react to the event
 }
 ```
+
+### Catching on Visible Screens (Experimental)
+
+Results are caught when the catching screen becomes visible again. A screen that stays visible while a result is
+stored, like a list pane next to a detail pane or a screen under a bottom sheet or dialog, gets it only the next time it
+starts. Since 1.8.0 an experimental `ObservableBoomerangStore` catches such results right away. Turn it on where you
+create the store; the catchers don't change:
+
+```kotlin
+@OptIn(ExperimentalBoomerangApi::class)
+CompositionHostedBoomerangStoreScope(init = { ObservableBoomerangStore() }) {
+    AppNavigation()
+}
+```
+
+For how it works, use cases, Fragments and the opt-in, see [Catching on visible screens](https://github.com/buszi/Boomerang/blob/main/core/MODULE.md#catching-on-visible-screens-experimental).
+It is planned to become the default in 2.0.0.
 
 ### Logging
 

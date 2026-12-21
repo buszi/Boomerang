@@ -45,6 +45,26 @@ fun YourComposeUI() {
 
 If you have your own `BoomerangStore` implementation, use `CompositionHostedBoomerangStoreScope` to provide it directly.
 
+### Catching on visible screens (experimental)
+
+By default a result is caught on the catching screen's lifecycle event. A screen that stays visible while a result is
+stored, for example the list pane next to a detail pane, or a screen under a bottom sheet, only gets it the next time
+it starts. To catch it right away, provide an `ObservableBoomerangStore`:
+
+```kotlin
+@OptIn(ExperimentalBoomerangApi::class)
+@Composable
+fun YourApplication() {
+    CompositionHostedBoomerangStoreScope(init = { ObservableBoomerangStore() }) {
+        AppNavigation()
+    }
+}
+```
+
+The catching effects don't change. Under a navigation dialog destination the screen is `STARTED`, so an `ON_START`
+catcher gets the result while the dialog is open, and an `ON_RESUME` catcher when it closes. See
+[Catching on visible screens](https://github.com/buszi/Boomerang/blob/main/core/MODULE.md#catching-on-visible-screens-experimental) in the core guide for how it works, the opt-in and the plan for 2.0.0.
+
 ## Usage
 
 ### Accessing the store

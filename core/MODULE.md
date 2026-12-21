@@ -190,6 +190,126 @@ BoomerangConfig.logger = object : BoomerangLogger {
 BoomerangConfig.logger = null
 ```
 
+## Catching on visible screens (experimental)
+
+*Experimental since 1.8.0. The behavior may still change, and it needs an opt-in.*
+
+### What it fixes
+
+Catchers run on a lifecycle event: `ON_START` by default, or `ON_RESUME`. That fits the usual flow: a screen opens
+another one, the other one stores a result and goes back, and the first screen is started again and catches it.
+
+It doesn't fit when **the catching screen stays visible** while the result is stored. Then no lifecycle event happens,
+and the result waits in the store until the screen is started again, for example after the user leaves it and comes
+back. Some common cases:
+
+- **Two panes on one screen**, like a list-detail layout on a tablet or a Desktop window: the detail pane saves, the
+  list pane should update.
+- **A bottom sheet or a `DialogFragment`** over a screen: the screen under it stays `RESUMED`, so neither catcher
+  runs, not even when the sheet or dialog closes.
+- **A Compose navigation dialog destination**: the screen under it goes from `RESUMED` to `STARTED` and back. An
+  `ON_RESUME` catcher gets the result when the dialog closes, but an `ON_START` catcher doesn't, because `ON_START`
+  doesn't happen again.
+- **A result stored from the screen's own background work**, for example a `ViewModel` finishing a save while the
+  screen is visible.
+
+`ObservableBoomerangStore` closes that gap: with it, a catcher also catches **when a value is stored while its screen
+is visible**, without waiting for the next lifecycle event.
+
+| Case | Plain store | Observable store |
+|---|---|---|
+| Result stored by the next screen, caught after going back | On `ON_START` | The same |
+| Detail pane saves, list pane on the same screen catches | When the screen is started again | Right away |
+| `DialogFragment` or bottom sheet stores, the screen under it catches | When the screen is started again | Right away, while the dialog is still open |
+| Compose dialog destination stores, `ON_START` catcher | When the screen is started again | Right away, while the dialog is still open |
+| Compose dialog destination stores, `ON_RESUME` catcher | When the dialog closes | When the dialog closes |
+
+### How to turn it on
+
+Use an `ObservableBoomerangStore` where you create the store. It wraps another store, a `DefaultBoomerangStore` by
+default. The catching code doesn't change: every catcher in the `compose`, `fragment` and serialization modules works
+with it.
+
+Compose:
+
+```kotlin
+@OptIn(ExperimentalBoomerangApi::class)
+@Composable
+fun YourApplication() {
+    CompositionHostedBoomerangStoreScope(init = { ObservableBoomerangStore() }) {
+        AppNavigation()
+    }
+}
+```
+
+Fragment, in the Activity or a parent Fragment that hosts the store:
+
+```kotlin
+@OptIn(ExperimentalBoomerangApi::class)
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    createOrRestoreBoomerangStore(savedInstanceState) { ObservableBoomerangStore() }
+    setContentView(R.layout.activity_main)
+}
+```
+
+With a custom store, wrap it: `ObservableBoomerangStore(delegate = YourStore())`.
+
+### Opting in
+
+`ObservableBoomerangStore` is marked `@ExperimentalBoomerangApi`. Using it without an opt-in is a compile error. Opt in
+where you create the store, as above, with `@OptIn(ExperimentalBoomerangApi::class)`
+(`io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi`). Or opt in for a whole module in its
+`build.gradle.kts`:
+
+```kotlin
+kotlin {
+    compilerOptions {
+        optIn.add("io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi")
+    }
+}
+```
+
+Only the place that creates the store needs it. Catchers and the code that stores values use the plain
+`BoomerangStore` API.
+
+### How it works
+
+- **The lifecycle event still catches, as before.** The observable store adds a second way: when a value is stored,
+  each catcher whose screen is at least at the state its lifecycle event leads to tries to catch it. That's `STARTED`
+  for an `ON_START` catcher and `RESUMED` for an `ON_RESUME` one. A screen below that state leaves the value for its
+  lifecycle event, exactly like with a plain store.
+- **The catch runs after the store call returns**, in the next main-thread dispatch, never inside `storeValue`. So
+  code right after storing, such as `navController.popBackStack()`, runs first.
+- **Catching is the same as on a lifecycle event.** A catcher that returns `false` leaves the value in the store, and it
+  is tried again on the next change or the next lifecycle event. One value is caught once.
+- **Forwarding works.** A catcher that stores a new value under its own key, to pass a result further back, doesn't
+  catch that value again. Catchers of other keys get values stored inside a catch right away.
+- **It saves and restores like the store it wraps.** Create it the same way every time (the same `init`), so it is an
+  observable store again after a configuration change or process death.
+- **Nothing outlives the screen.** A catcher stops catching on changes when its composable leaves the composition or
+  its Fragment is destroyed, like the lifecycle catching. The store keeps no references to screens beyond that.
+- **Use it from the main thread**, like every store (see [Threading](https://github.com/buszi/Boomerang/blob/main/core/MODULE.md#threading)).
+
+Only `storeValue`, `storeEvent` and `restoreState` count as changes. Removing a value never gives a catcher something
+new.
+
+### Fragment specifics
+
+A Fragment starts catching on changes after its lifecycle event happens for the first time, because a Fragment
+restored by its Activity is created before the Activity has created its store. Before that event the Fragment isn't
+visible, so it misses nothing. It then keeps watching the store it found, until it is destroyed.
+
+### The plan
+
+The plan is to make this the default behavior of every store in 2.0.0, after which wrapping a store won't be needed.
+Until then the behavior may change based on feedback: please report problems and surprises in the
+[GitHub issues](https://github.com/buszi/Boomerang/issues).
+
+The [sample app](https://github.com/buszi/Boomerang/tree/main/app) has a switch between a plain and an observable
+store, with a two-pane screen and a dialog screen where the difference shows. Its UI tests describe the behavior of
+both.
+
 ## Requirements
 
 See [Requirements](https://github.com/buszi/Boomerang/blob/main/README.md#requirements) in the README.
