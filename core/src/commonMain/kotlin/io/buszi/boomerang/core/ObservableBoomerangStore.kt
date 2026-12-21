@@ -4,6 +4,7 @@ import androidx.lifecycle.Lifecycle
 import io.buszi.boomerang.core.BoomerangConfig.logger
 import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.annotation.InternalBoomerangApi
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlin.coroutines.ContinuationInterceptor
 
 /**
  * A [BoomerangStore] that lets catchers of screens that are already visible catch a value as soon as it is stored,
@@ -19,7 +21,7 @@ import kotlinx.coroutines.launch
  * Wrap the store where it is created, for example
  * `CompositionHostedBoomerangStoreScope(init = { ObservableBoomerangStore() })`. The catching functions need no
  * changes: with this store they catch on their lifecycle event as before, and also when a value is stored while
- * their screen is at least at the state that event leads to. Compose catchers support this so far.
+ * their screen is at least at the state that event leads to. This works for the Compose and Fragment catchers.
  *
  * All operations go to [delegate], so this store saves and restores exactly like the store it wraps. It only adds
  * a change counter, which is not part of the saved state. Like every store, use it from the main thread only.
@@ -60,7 +62,8 @@ public class ObservableBoomerangStore(
  * [lifecycleEvent] leads to. Catching on the lifecycle event itself is not part of this; callers do that as before.
  *
  * [scope] has to run on the main thread with a dispatcher that dispatches (not `Dispatchers.Main.immediate` or
- * `Dispatchers.Unconfined`), so a catch always runs after the call that stored the value has returned.
+ * `Dispatchers.Unconfined`), so a catch always runs after the call that stored the value has returned. A scope
+ * without a dispatcher, or with one that doesn't dispatch, is rejected with an [IllegalArgumentException].
  *
  * Changes made before this call are not caught here. Values a catcher stores itself, for example to forward a result
  * under the same key, don't make it catch again. Cancel the returned [Job], or [scope], to stop catching.
@@ -76,6 +79,13 @@ public fun ObservableBoomerangStore.launchCatchingOnChange(
     key: () -> String,
     catcher: () -> BoomerangCatcher,
 ): Job {
+    // Only what can be told apart is checked: no dispatcher at all (launch would use Dispatchers.Default), or one
+    // that runs in place. Other interceptors are allowed; Compose UI tests on Android wrap their dispatcher in one.
+    val interceptor = scope.coroutineContext[ContinuationInterceptor]
+    require(interceptor != null && (interceptor !is CoroutineDispatcher || interceptor.isDispatchNeeded(scope.coroutineContext))) {
+        "Catching on store changes needs a scope whose dispatcher dispatches, like Dispatchers.Main, " +
+            "not Dispatchers.Main.immediate or Dispatchers.Unconfined. It was given $interceptor."
+    }
     // Read now, not when the coroutine starts, so a change in between isn't missed
     var handled = version.value
     return scope.launch {

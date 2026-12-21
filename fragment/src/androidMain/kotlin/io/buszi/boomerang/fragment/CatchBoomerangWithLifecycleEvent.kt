@@ -6,6 +6,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import io.buszi.boomerang.core.Boomerang
 import io.buszi.boomerang.core.BoomerangCatcher
+import io.buszi.boomerang.core.ObservableBoomerangStore
+import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.assertValidForBoomerangCatcher
 import io.buszi.boomerang.core.eventBoomerangCatcher
 
@@ -13,6 +15,12 @@ import io.buszi.boomerang.core.eventBoomerangCatcher
  * Extension function for Fragment that sets up a lifecycle observer to catch a boomerang value when a specific lifecycle event occurs.
  * This function should be called in the Fragment's onCreate method to not multiply the observers.
  * The observer will try to catch the value when the specified lifecycle event occurs and will remove itself when the fragment is destroyed.
+ *
+ * If the store is an [ObservableBoomerangStore] (experimental), it also tries to catch every time a value is stored
+ * while the Fragment is at least at the state [lifecycleEvent] leads to, starting from the first time that event
+ * occurs. So a Fragment that stays visible gets the value without waiting for its next lifecycle event. Every other
+ * variant of this function calls this one, so they all behave the same way.
+ *
  * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param key The key to try to catch the value for
@@ -32,6 +40,8 @@ public fun Fragment.catchBoomerangWithLifecycleEvent(
         error("This function should be used in Fragment's onCreate.")
 
     val observer = object : LifecycleEventObserver {
+        private var catchingOnStoreChange = false
+
         override fun onStateChanged(
             source: LifecycleOwner,
             event: Lifecycle.Event
@@ -39,6 +49,14 @@ public fun Fragment.catchBoomerangWithLifecycleEvent(
             if (event == lifecycleEvent) {
                 val store = findBoomerangStore()
                 store.tryConsumeValue(key, catcher)
+
+                // Started here, not in onCreate: a Fragment restored by the Activity is created before the Activity
+                // has created its store
+                @OptIn(ExperimentalBoomerangApi::class)
+                if (!catchingOnStoreChange && store is ObservableBoomerangStore) {
+                    catchingOnStoreChange = true
+                    catchOnStoreChange(store, key, lifecycleEvent, catcher)
+                }
             }
             if (event == Lifecycle.Event.ON_DESTROY) {
                 lifecycle.removeObserver(this)

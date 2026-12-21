@@ -5,11 +5,14 @@ import androidx.lifecycle.LifecycleObserver
 import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.annotation.InternalBoomerangApi
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -145,6 +148,20 @@ class ObservableBoomerangStoreTest : PlatformTest() {
         runCurrent()
 
         assertFalse(caught)
+    }
+
+    @Test
+    fun rejectsADispatcherThatDoesNotDispatch() {
+        assertFailsWith<IllegalArgumentException> {
+            CoroutineScope(Job() + Dispatchers.Unconfined).catchOnChange { true }
+        }
+    }
+
+    @Test
+    fun rejectsAScopeWithoutADispatcher() {
+        assertFailsWith<IllegalArgumentException> {
+            CoroutineScope(Job()).catchOnChange { true }
+        }
     }
 
     @Test

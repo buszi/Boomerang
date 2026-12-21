@@ -127,7 +127,8 @@ wraps another store and counts the changes that can give a catcher something new
   `ObservableBoomerangStore`, `CatchBoomerangLifecycleEffect` also starts `launchCatchingOnChange`
   (`@InternalBoomerangApi`, shared by the integration modules) from the internal `CatchOnStoreChangeEffect`. Every
   other Compose catcher, the serialization ones included, calls `CatchBoomerangLifecycleEffect`, so they all get it.
-  With any other store nothing changes. Making this the default later means making the default store observable.
+  In Fragment the same goes for `catchBoomerangWithLifecycleEvent` and the internal `catchOnStoreChange`. With any
+  other store nothing changes. Making this the default later means making the default store observable.
 - **It adds to the lifecycle path, it doesn't replace it.** The lifecycle event still catches as before.
   `launchCatchingOnChange` catches on each change, but only while the lifecycle is at least at the state the
   catcher's event leads to. A stopped screen still waits for its event.
@@ -140,9 +141,17 @@ wraps another store and counts the changes that can give a catcher something new
 - **The caller picks the dispatcher.** It has to run on the main thread and has to dispatch, so a catch runs after
   `storeValue` has returned, never inside it. `core` doesn't use `Dispatchers.Main` itself: Desktop only has it with
   `kotlinx-coroutines-swing` (the sample Desktop app doesn't have it), and Compose UI tests drive the composition's
-  dispatcher, not `Dispatchers.Main`. Compose uses its effect dispatcher (`rememberCoroutineScope`). An Android-only
-  integration such as `fragment` can use `Dispatchers.Main`, but not `Main.immediate`, which `lifecycleScope` uses by
-  default.
+  dispatcher, not `Dispatchers.Main`. Compose uses its effect dispatcher (`rememberCoroutineScope`). `fragment` uses
+  `lifecycleScope` with `Dispatchers.Main`, because `lifecycleScope` defaults to `Main.immediate`.
+  `launchCatchingOnChange` throws for a scope without a dispatcher, and for a dispatcher that doesn't dispatch
+  (`isDispatchNeeded` is `false`), which catches `Main.immediate` and `Unconfined`. A `ContinuationInterceptor` that
+  isn't a `CoroutineDispatcher` is allowed, because Compose UI tests on Android wrap their dispatcher in one. That it
+  runs on the main thread can't be checked in common code.
+- **Fragment starts it on the first lifecycle event, not in `onCreate`.** `catchBoomerangWithLifecycleEvent` looks up
+  the store only when its event fires, because a Fragment the Activity restores is created inside the Activity's
+  `super.onCreate`, before the Activity has created its store. The change catching starts there too, right after the
+  first lifecycle catch, so there's no gap between the two. Before that event the Fragment isn't visible, so it has
+  nothing to miss. `lifecycleScope` stops it when the Fragment is destroyed.
 - **It still holds no references to screens (rule 5).** While a catcher collects the counter, the `StateFlow` holds
   its coroutine, but only until that coroutine is cancelled: when the composable leaves the composition, or with the
   lifecycle that launched it. Nothing of it is in the store's data or saved state. Don't replace this with a

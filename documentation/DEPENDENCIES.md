@@ -21,6 +21,7 @@ Boomerang.
 | Kotlin stdlib | 2.2.0 | `api` | Set by `kotlin-consumers`, see [Kotlin](#kotlin) below |
 | JetBrains Lifecycle `lifecycle-common` | 2.9.x | `api` (`core`) | `Lifecycle.Event` is in the public API |
 | kotlinx-coroutines `core` | 1.8.x | `api` (`core`) | `ObservableBoomerangStore` is built on `StateFlow`, and the internal catching API takes a `CoroutineScope`. `lifecycle-common` 2.9 already depends on 1.8.1, so this adds no new artifact or minimum |
+| kotlinx-coroutines `android` | 1.8.x | `implementation` (`fragment`) | `Dispatchers.Main` for catching on store changes. AndroidX `fragment` 1.8 already brings 1.8.1 through `lifecycle-runtime` |
 | JetBrains Lifecycle `lifecycle-runtime-compose` | 2.9.x | `implementation` (`compose`) | Only used inside the lifecycle effects |
 | Compose `runtime` | 1.9.x | `api` (`compose`) | `@Composable` functions and `CompositionLocal`s are the public API |
 | Compose `runtime-saveable`, `ui` | 1.9.x | `implementation` (`compose`, Android) | `rememberSaveable` and `LocalContext`, used internally |

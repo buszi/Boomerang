@@ -13,6 +13,8 @@ kotlin {
         androidMain.dependencies {
             api(projects.core)
             api(libs.androidx.fragment)
+            // Dispatchers.Main for catching on store changes; the Fragment library already brings it
+            implementation(libs.kotlinx.coroutines.android)
         }
     }
 }
