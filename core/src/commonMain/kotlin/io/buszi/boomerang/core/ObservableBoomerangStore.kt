@@ -10,7 +10,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import kotlin.coroutines.ContinuationInterceptor
@@ -39,26 +38,96 @@ public class ObservableBoomerangStore(
 
     private val mutableVersion = MutableStateFlow(0)
 
-    /** Incremented on every change that can give a catcher something new to catch. */
+    /**
+     * Incremented on every change that can give a catcher something new to catch: [storeValue], [storeEvent] and
+     * [restoreState]. Removing a value can't, so `dropValue` and a successful catch don't count.
+     *
+     * It only wakes up the coroutines of [launchCatchingOnChange]. Whether a change is new to a particular catcher is
+     * decided by its [Watcher], because one change can be new to one catcher and not to another (see [changed]).
+     */
     internal val version: StateFlow<Int> = mutableVersion.asStateFlow()
+
+    /**
+     * One [Watcher] for every running [launchCatchingOnChange], so [changed] can tell each of them separately whether
+     * a change is new to it.
+     *
+     * This is the only place the store refers to anything a screen owns: each watcher holds its catcher's `key`
+     * lambda (in Compose it reads the composition's latest key). A watcher is added when catching starts and removed
+     * when its coroutine completes, which is when the composition is disposed or the Fragment's `lifecycleScope`
+     * ends. It never holds the catcher, the lifecycle or the screen, and it isn't part of the saved state.
+     */
+    internal val watchers = mutableListOf<Watcher>()
+
+    /**
+     * The keys being caught right now, by any catcher: on a store change, or on a lifecycle event through the same
+     * [tryConsumeValue]. A list rather than a set, because a catcher can catch another key, or the same key again,
+     * from inside its own catch; each call removes only its own entry.
+     */
+    private val keysBeingCaught = mutableListOf<String>()
 
     override fun storeValue(key: String, value: Boomerang) {
         delegate.storeValue(key, value)
-        mutableVersion.value++
+        changed()
     }
 
     override fun storeEvent(key: String) {
         delegate.storeEvent(key)
-        mutableVersion.value++
+        changed()
     }
 
     override fun restoreState(boomerang: Boomerang) {
         delegate.restoreState(boomerang)
-        mutableVersion.value++
+        changed()
     }
 
-    // tryConsumeValue goes to the delegate on purpose: putting back a value that wasn't caught calls
-    // delegate.storeValue, which doesn't count as a change, so it doesn't trigger catchers again.
+    override fun tryConsumeValue(key: String, catcher: BoomerangCatcher) {
+        // Overridden to know which keys are being caught, see changed(). Every catch goes through here, whether it
+        // comes from a store change or from a lifecycle event, so both are covered.
+        //
+        // The catch itself goes to the delegate on purpose: when the catcher doesn't catch, the delegate puts the
+        // value back with its own storeValue, which isn't counted as a change, so it doesn't wake the catchers again.
+        keysBeingCaught += key
+        try {
+            delegate.tryConsumeValue(key, catcher)
+        } finally {
+            keysBeingCaught.removeAt(keysBeingCaught.lastIndex)
+        }
+    }
+
+    /**
+     * Records a change: marks it as new for every watcher whose key isn't being caught right now, then wakes the
+     * watchers up.
+     *
+     * A change made while key K is being caught is not new to the watchers of K. The usual case is forwarding: screen
+     * B catches C's result under K and stores a changed result under K for screen A. Without this, B's own change
+     * catcher would see that store as a new change and catch the forwarded value again, forwarding it twice.
+     *
+     * Comparing against a single counter isn't enough, because the catch that made the change can come from the
+     * lifecycle event, outside the change catcher: a stopped Fragment stays alive with its change catcher running,
+     * and its `ON_START` catch is where it forwards. So the store, which sees every catch, decides.
+     *
+     * Watchers of other keys still get the change, so forwarding to a visible screen under another key reaches it
+     * right away.
+     */
+    private fun changed() {
+        val next = mutableVersion.value + 1
+        // Before the StateFlow update, so a watcher resumed by it already sees its new latestChange
+        watchers.forEach { watcher ->
+            if (watcher.key() !in keysBeingCaught) watcher.latestChange = next
+        }
+        mutableVersion.value = next
+    }
+
+    /**
+     * The store's record of one running [launchCatchingOnChange]: which key it catches, and the last change that is
+     * new to it. Its coroutine catches when [latestChange] has moved past the last change it handled.
+     *
+     * @property key The key being caught, read on every change because a Compose catcher's key can change
+     */
+    internal class Watcher(val key: () -> String) {
+        /** The version of the last change that is new to this watcher; [changed] leaves it alone for its own key. */
+        var latestChange = 0
+    }
 }
 
 /**
@@ -69,8 +138,9 @@ public class ObservableBoomerangStore(
  * has returned, also with a dispatcher that can resume in place such as `Dispatchers.Main.immediate`. A scope without
  * a dispatcher, or with `Dispatchers.Unconfined`, is rejected with an [IllegalArgumentException].
  *
- * Changes made before this call are not caught here. Values a catcher stores itself, for example to forward a result
- * under the same key, don't make it catch again. Cancel the returned [Job], or [scope], to stop catching.
+ * Changes made before this call are not caught here. Changes made while [key] is being caught, on a change or on the
+ * lifecycle event, are not caught either: a catcher that forwards a result under the same key would catch its own
+ * value again. Cancel the returned [Job], or [scope], to stop catching.
  *
  * The lambdas are read on every change, so callers can pass the latest values.
  */
@@ -91,21 +161,31 @@ public fun ObservableBoomerangStore.launchCatchingOnChange(
         "Catching on store changes needs a scope with a main-thread dispatcher, like Dispatchers.Main. " +
             "It was given $interceptor."
     }
-    // Read now, not when the coroutine starts, so a change in between isn't missed
-    var handled = version.value
-    return scope.launch {
-        version
-            .filter { it > handled }
-            .collect {
-                // Wait for a later dispatch, so the catch never runs inside the storeValue call that made the change,
-                // even when the dispatcher resumed this coroutine in place
-                yield()
+    // Registered now, not when the coroutine starts, so a change in between isn't missed. latestChange starts at 0,
+    // so changes made before this call are never new to it.
+    val watcher = ObservableBoomerangStore.Watcher(key)
+    watchers += watcher
+    var handled = watcher.latestChange
+    val job = scope.launch {
+        version.collect {
+            // Wait for a later dispatch, so the catch never runs inside the storeValue call that made the change,
+            // even when the dispatcher resumed this coroutine in place
+            yield()
+            if (watcher.latestChange > handled) {
+                // Handled even when the screen is below its state: a value stored while it is stopped is left for
+                // its lifecycle event, which catches it as without this store
+                handled = watcher.latestChange
                 if (lifecycle.currentState.isAtLeast(lifecycleEvent().targetState)) {
                     val currentKey = key()
                     logger?.log("ObservableBoomerangStore", "Store changed, trying to consume value for key $currentKey")
+                    // Through this store, not the delegate, so the key counts as being caught (see changed): what
+                    // the catcher stores now isn't new to this watcher
                     tryConsumeValue(currentKey, catcher())
                 }
-                handled = version.value
             }
+        }
     }
+    // Also when the job is cancelled before it starts
+    job.invokeOnCompletion { watchers -= watcher }
+    return job
 }

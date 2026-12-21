@@ -130,6 +130,44 @@ class ObservableBoomerangStoreTest : PlatformTest() {
     }
 
     @Test
+    fun aValueForwardedOnTheLifecycleEventIsNotCaughtAgainOnTheChange() = runTest {
+        // A Fragment that stays alive while stopped: its change catcher runs all along
+        var calls = 0
+        val forwarder = BoomerangCatcher { boomerang ->
+            calls++
+            store.storeValue(KEY, boomerangOf("v" to "${boomerang.getString("v")} forwarded"))
+            true
+        }
+        backgroundScope.catchOnChange(catcher = forwarder)
+        owner.registry.currentState = Lifecycle.State.CREATED
+        runCurrent()
+        store.storeValue(KEY, boomerangOf("v" to "a"))
+        runCurrent()
+
+        // The screen starts again and catches on its lifecycle event, which forwards the value
+        owner.registry.currentState = Lifecycle.State.STARTED
+        store.tryConsumeValue(KEY, forwarder)
+        runCurrent()
+
+        assertEquals(1, calls)
+        assertEquals("a forwarded", store.getValue(KEY)?.getString("v"))
+    }
+
+    @Test
+    fun aValueStoredWhileAnotherKeyIsCaughtIsCaught() = runTest {
+        // Forwarding to another screen that is visible: its catcher gets the value right away
+        var caught: String? = null
+        backgroundScope.catchOnChange(key = OTHER_KEY) { caught = it.getString("v"); true }
+        runCurrent()
+
+        store.storeValue(KEY, boomerangOf("v" to "a"))
+        store.tryConsumeValue(KEY) { store.storeValue(OTHER_KEY, boomerangOf("v" to "for the other")); true }
+        runCurrent()
+
+        assertEquals("for the other", caught)
+    }
+
+    @Test
     fun aValueThatIsNotCaughtIsPutBackWithoutTriggeringAgain() = runTest {
         var calls = 0
         backgroundScope.catchOnChange { calls++; false }
@@ -202,5 +240,6 @@ class ObservableBoomerangStoreTest : PlatformTest() {
 
     private companion object {
         const val KEY = "key"
+        const val OTHER_KEY = "other_key"
     }
 }

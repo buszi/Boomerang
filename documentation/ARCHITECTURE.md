@@ -153,9 +153,12 @@ wraps another store and counts the changes that can give a catcher something new
 - **No change is missed between the two paths.** `launchCatchingOnChange` reads the counter when it is called, not
   when its coroutine starts. That's why the Compose effect launches it from a `DisposableEffect` (same apply pass as
   the lifecycle effect) and not a `LaunchedEffect`, whose body only starts on a later dispatch.
-- **No catch runs twice for one change.** After a catch, the counter is read again, so values the catcher stores
-  itself (forwarding under the same key) don't trigger it again. Putting back a value that wasn't caught goes to the
-  wrapped store's `storeValue`, which isn't counted.
+- **No catch runs twice for one change.** The store knows which keys are being caught right now, on a change or on a
+  lifecycle event (it wraps `tryConsumeValue`). A change made while key K is being caught doesn't count as new for
+  K's change catchers, so a catcher that forwards a result under its own key doesn't catch it again. This has to
+  cover the lifecycle path too: a Fragment stays alive while stopped, so its change catcher runs while its lifecycle
+  catch forwards. Watchers of other keys still see the change. Putting back a value that wasn't caught goes to the
+  wrapped store's `storeValue`, which isn't counted at all.
 - **The caller picks the dispatcher.** It has to run on the main thread. A catch runs after `storeValue` has
   returned, never inside it: before each catch the coroutine calls `yield()`, which always waits for a later dispatch,
   even on a dispatcher that resumed it in place (`Main.immediate`). `core` doesn't use `Dispatchers.Main` itself: Desktop only has it with
