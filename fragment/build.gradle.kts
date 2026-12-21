@@ -16,5 +16,8 @@ kotlin {
             // Dispatchers.Main for catching on store changes; the Fragment library already brings it
             implementation(libs.kotlinx.coroutines.android)
         }
+        getByName("androidHostTest").dependencies {
+            implementation(projects.internalTestUtils)
+        }
     }
 }

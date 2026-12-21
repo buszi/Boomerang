@@ -1,6 +1,7 @@
 package io.buszi.boomerang.serialization.kotlinx
 
 import io.buszi.boomerang.core.emptyBoomerang
+import io.buszi.boomerang.internal.testutils.PlatformTest
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.MissingFieldException
 import kotlinx.serialization.Serializable

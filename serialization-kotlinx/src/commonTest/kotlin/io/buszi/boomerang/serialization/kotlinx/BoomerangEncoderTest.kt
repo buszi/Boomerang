@@ -1,5 +1,6 @@
 package io.buszi.boomerang.serialization.kotlinx
 
+import io.buszi.boomerang.internal.testutils.PlatformTest
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals

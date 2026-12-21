@@ -4,6 +4,7 @@ import io.buszi.boomerang.core.BoomerangConfig
 import io.buszi.boomerang.core.BoomerangLogger
 import io.buszi.boomerang.core.DefaultBoomerangStore
 import io.buszi.boomerang.core.boomerangOf
+import io.buszi.boomerang.internal.testutils.PlatformTest
 import kotlinx.serialization.Serializable
 import kotlin.test.AfterTest
 import kotlin.test.Test

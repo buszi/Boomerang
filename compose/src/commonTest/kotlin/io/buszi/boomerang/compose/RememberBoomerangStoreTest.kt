@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import io.buszi.boomerang.core.BoomerangStore
 import io.buszi.boomerang.core.storeValue
+import io.buszi.boomerang.internal.testutils.PlatformTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

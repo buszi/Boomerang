@@ -6,14 +6,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.buszi.boomerang.core.BoomerangStore
 import io.buszi.boomerang.core.DefaultBoomerangStore
 import io.buszi.boomerang.core.ObservableBoomerangStore
 import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.storeValue
+import io.buszi.boomerang.internal.testutils.PlatformTest
+import io.buszi.boomerang.internal.testutils.TestLifecycleOwner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -125,11 +125,6 @@ class ObservableStoreCatchingTest : PlatformTest() {
         waitForIdle()
 
         assertEquals(42, caught)
-    }
-
-    private class TestLifecycleOwner : LifecycleOwner {
-        val registry = LifecycleRegistry.createUnsafe(this)
-        override val lifecycle: Lifecycle get() = registry
     }
 
     private companion object {

@@ -1,9 +1,10 @@
 package io.buszi.boomerang.core
 
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleObserver
 import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.annotation.InternalBoomerangApi
+import io.buszi.boomerang.internal.testutils.PlatformTest
+import io.buszi.boomerang.internal.testutils.TestLifecycleOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,7 +23,8 @@ import kotlin.test.assertTrue
 class ObservableBoomerangStoreTest : PlatformTest() {
 
     private val store = ObservableBoomerangStore()
-    private val lifecycle = FakeLifecycle(Lifecycle.State.STARTED)
+    private val owner = TestLifecycleOwner(Lifecycle.State.STARTED)
+    private val lifecycle = owner.lifecycle
 
     // runTest's backgroundScope uses a StandardTestDispatcher, which dispatches like Dispatchers.Main
     private fun CoroutineScope.catchOnChange(key: String = KEY, catcher: BoomerangCatcher) =
@@ -74,7 +76,7 @@ class ObservableBoomerangStoreTest : PlatformTest() {
 
     @Test
     fun doesNotCatchWhileBelowTheLifecycleEventsState() = runTest {
-        lifecycle.state = Lifecycle.State.CREATED
+        owner.registry.currentState = Lifecycle.State.CREATED
         var caught = false
         backgroundScope.catchOnChange { caught = true; true }
         runCurrent()
@@ -171,12 +173,6 @@ class ObservableBoomerangStoreTest : PlatformTest() {
         val restored = ObservableBoomerangStore().apply { restoreState(store.packState()) }
 
         assertEquals("a", restored.getValue(KEY)?.getString("v"))
-    }
-
-    private class FakeLifecycle(var state: State) : Lifecycle() {
-        override val currentState: State get() = state
-        override fun addObserver(observer: LifecycleObserver) = Unit
-        override fun removeObserver(observer: LifecycleObserver) = Unit
     }
 
     private companion object {

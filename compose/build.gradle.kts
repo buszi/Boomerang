@@ -1,3 +1,5 @@
+import io.buszi.boomerang.convention.currentDesktopOs
+
 plugins {
     id("plugins.multiplatform.library")
     id("plugins.multiplatform.compose")
@@ -20,6 +22,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(projects.internalTestUtils)
             implementation(libs.compose.ui.test)
         }
         getByName("desktopTest").dependencies {
@@ -38,16 +41,3 @@ kotlin {
         }
     }
 }
-
-/** The OS part of Compose Desktop's platform-specific artifacts, like `macos-arm64` or `linux-x64`. */
-val currentDesktopOs: String
-    get() {
-        val os = System.getProperty("os.name").lowercase()
-        val name = when {
-            "mac" in os -> "macos"
-            "windows" in os -> "windows"
-            else -> "linux"
-        }
-        val arch = if (System.getProperty("os.arch") in setOf("aarch64", "arm64")) "arm64" else "x64"
-        return "$name-$arch"
-    }

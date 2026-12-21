@@ -1,5 +1,6 @@
 package io.buszi.boomerang.core
 
+import io.buszi.boomerang.internal.testutils.PlatformTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

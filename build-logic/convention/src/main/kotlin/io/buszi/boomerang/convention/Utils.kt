@@ -76,17 +76,34 @@ fun Project.enableAbiValidation(kotlin: KotlinProjectExtension) {
 }
 
 /**
- * Common setup of a published Kotlin Multiplatform library: the Android target (`kotlin { android { } }`),
- * consumer Kotlin version and ABI validation. Other targets are added by the calling plugin.
+ * Common setup of a published Kotlin Multiplatform library: [configureMultiplatformModule], plus ABI validation and
+ * explicit API mode. Other targets are added by the calling plugin.
  */
 fun Project.configureLibrary(kotlin: KotlinMultiplatformExtension, android: KotlinMultiplatformAndroidLibraryTarget.() -> Unit = {}) {
+    configureMultiplatformModule(kotlin, android)
+    enableAbiValidation(kotlin)
+    // Every public declaration states its visibility and return type, so nothing becomes public API by accident
+    kotlin.explicitApi()
+}
+
+/** The targets of the multiplatform libraries besides Android: Desktop (JVM) and iOS. */
+fun addLibraryTargets(kotlin: KotlinMultiplatformExtension) {
+    kotlin.jvm("desktop")
+
+    kotlin.applyDefaultHierarchyTemplate()
+    kotlin.iosArm64()
+    kotlin.iosSimulatorArm64()
+}
+
+/**
+ * Setup shared by every Kotlin Multiplatform module the libraries are built or tested with: the Android target
+ * (`kotlin { android { } }`), the consumer Kotlin version, compiler flags and the Android host tests.
+ */
+fun Project.configureMultiplatformModule(kotlin: KotlinMultiplatformExtension, android: KotlinMultiplatformAndroidLibraryTarget.() -> Unit = {}) {
     // kotlin-multiplatform is applied by the caller, which needs its extension to call this
     pluginManager.apply(libs.findPlugin("android-library-multiplatform"))
 
     targetConsumerKotlinVersion(kotlin, kotlin.compilerOptions)
-    enableAbiValidation(kotlin)
-    // Every public declaration states its visibility and return type, so nothing becomes public API by accident
-    kotlin.explicitApi()
     kotlin.compilerOptions.freeCompilerArgs.addAll(
         // expect/actual classes are Beta, but stable enough for us (Boomerang, PlatformTest)
         "-Xexpect-actual-classes",
@@ -123,3 +140,16 @@ fun Project.configureLibrary(kotlin: KotlinMultiplatformExtension, android: Kotl
         android()
     }
 }
+
+/** The OS part of Compose Desktop's platform-specific artifacts, like `macos-arm64` or `linux-x64`. */
+val currentDesktopOs: String
+    get() {
+        val os = System.getProperty("os.name").lowercase()
+        val name = when {
+            "mac" in os -> "macos"
+            "windows" in os -> "windows"
+            else -> "linux"
+        }
+        val arch = if (System.getProperty("os.arch") in setOf("aarch64", "arm64")) "arm64" else "x64"
+        return "$name-$arch"
+    }

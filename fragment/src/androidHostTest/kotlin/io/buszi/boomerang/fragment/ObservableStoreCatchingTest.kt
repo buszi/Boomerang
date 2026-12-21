@@ -10,6 +10,7 @@ import io.buszi.boomerang.core.DefaultBoomerangStore
 import io.buszi.boomerang.core.ObservableBoomerangStore
 import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.storeValue
+import io.buszi.boomerang.internal.testutils.CatchingFragment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -129,15 +130,6 @@ class ObservableStoreCatchingTest {
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
             boomerangStore = initialStore
-        }
-    }
-
-    class CatchingFragment : Fragment() {
-        var onCreateBlock: Fragment.() -> Unit = {}
-
-        override fun onCreate(savedInstanceState: Bundle?) {
-            super.onCreate(savedInstanceState)
-            onCreateBlock()
         }
     }
 

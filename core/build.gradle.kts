@@ -19,6 +19,7 @@ kotlin {
 
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(projects.internalTestUtils)
             implementation(libs.kotlinx.coroutines.test)
         }
     }

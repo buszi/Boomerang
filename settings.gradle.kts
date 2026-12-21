@@ -38,3 +38,5 @@ include(":fragment")
 include(":serialization-kotlinx")
 include(":compose-serialization-kotlinx")
 include(":fragment-serialization-kotlinx")
+// Test helpers for Boomerang's own tests; not published, not for apps
+include(":internal-test-utils")

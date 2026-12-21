@@ -34,12 +34,13 @@ compose-serialization-kotlinx/  fragment-serialization-kotlinx/
 app/                                       sample app: shared Compose screens, Desktop app, iOS framework
 androidApp/                                sample app: Android application, Fragment demo, Android UI tests
 iosApp/                                    Xcode project wrapping the sample app for iOS
+internal-test-utils/                       test helpers for the libraries' own tests (PlatformTest, …), not published
 build-logic/convention/                    Gradle convention plugins: targets, SDKs, JVM target, Dokka
 documentation/                             contributor guides and the API site's landing page (INDEX.md)
 ```
 
 Build configuration that applies to every module goes in `build-logic/convention`, not in module scripts.
-The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plugins.multiplatform.compose`,
+The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plugins.multiplatform.compose`, `plugins.multiplatform.internal-test-utils`,
 `plugins.multiplatform.application` (`app`), `plugins.android.application` (`androidApp`) and `plugins.dokka`.
 
 ## Everyday commands
@@ -72,7 +73,7 @@ The plugins are `plugins.multiplatform.library`, `plugins.android.library`, `plu
 
 ## Before you open a pull request
 
-- [ ] `./gradlew :core:desktopTest :serialization-kotlinx:desktopTest :core:testAndroidHostTest :serialization-kotlinx:testAndroidHostTest :compose:testAndroidHostTest` passes
+- [ ] The JVM and Robolectric tests pass: the first command under "Running tests" in [Testing](documentation/TESTING.md#running-tests), which is what CI runs
 - [ ] New behaviour or bug fixes have tests ([Testing](documentation/TESTING.md) explains where they go)
 - [ ] `allTests` passes on a Mac if you changed `iosMain`, `expect`/`actual` code or serialization
 - [ ] `./gradlew :androidApp:connectedAndroidTest` passes if you changed `compose`, `fragment` or lifecycle behaviour

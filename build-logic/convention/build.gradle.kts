@@ -17,6 +17,10 @@ gradlePlugin {
             id = "plugins.multiplatform.library"
             implementationClass = "io.buszi.boomerang.convention.KotlinMultiplatformLibraryPlugin"
         }
+        register("KotlinMultiplatformInternalTestUtils") {
+            id = "plugins.multiplatform.internal-test-utils"
+            implementationClass = "io.buszi.boomerang.convention.KotlinMultiplatformInternalTestUtilsPlugin"
+        }
         register("KotlinMultiplatformApplication") {
             id = "plugins.multiplatform.application"
             implementationClass = "io.buszi.boomerang.convention.KotlinMultiplatformApplicationPlugin"

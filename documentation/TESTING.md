@@ -6,26 +6,47 @@
 |---|---|---|---|
 | Core unit tests | `core/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
 | Serialization unit tests | `serialization-kotlinx/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
-| Compose unit tests | `compose/src/commonTest` (`RememberBoomerangStoreTest`, with `runComposeUiTest`) and `compose/src/androidHostTest` (`FindActivityTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
+| Compose unit tests | `compose/src/commonTest` (`RememberBoomerangStoreTest`, `ObservableStoreCatchingTest`, with `runComposeUiTest`) and `compose/src/androidHostTest` (`FindActivityTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
+| Compose serialization unit tests | `compose-serialization-kotlinx/src/commonTest` (`SerializableLifecycleEffectTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
+| Fragment unit tests | `fragment/src/androidHostTest` (`FindBoomerangStoreTest`, `ObservableStoreCatchingTest`, `StoreStateRestorationTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
+| Fragment serialization unit tests | `fragment-serialization-kotlinx/src/androidHostTest` (`SerializableWithLifecycleEventTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
 | UI / integration tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
 
 On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolectric. So the same tests check
 `AndroidBoomerang` and its real `Bundle`, with no emulator. Android-only behaviour has its own tests in
 `androidHostTest` (for example `ToBundleTest` in `core`).
-`compose`, `fragment` and the `*-serialization-kotlinx` integration modules are covered by the UI tests.
+The UI tests cover `compose`, `fragment` and the `*-serialization-kotlinx` integration modules end to end, on a real
+device, including configuration changes and navigation.
+
+### Shared test helpers: `:internal-test-utils`
+
+Helpers that more than one module's tests need live in `:internal-test-utils`, for example `PlatformTest`,
+`TestLifecycleOwner` (a lifecycle the test sets directly) and `CatchingFragment` (registers catchers in `onCreate`).
+Add it with `implementation(projects.internalTestUtils)` to `commonTest`, or to `androidHostTest` in the
+Android-only modules.
+
+- It is **not published**: it has no publishing plugin, and isn't in Dokka or the release workflow. Its convention
+  plugin, `plugins.multiplatform.internal-test-utils`, has the libraries' targets and compiler setup, but no ABI dump
+  and no explicit API mode.
+- It **must not depend on Boomerang's modules**, because their tests depend on it. Helpers that need a Boomerang
+  type, such as an Activity that implements `BoomerangStoreHost`, stay in the module's own tests.
 
 ### How the Android host tests are set up
 
 - Every library module (`plugins.multiplatform.library` and `plugins.android.library` in `build-logic/convention`)
   enables `withHostTest` and adds JUnit and Robolectric to `androidHostTest`. So `fragment` tests can go in
   `fragment/src/androidHostTest` without any build changes.
-- Every test class in `commonTest` extends **`PlatformTest`**: an `expect abstract class` with an Android actual
-  annotated `@RunWith(RobolectricTestRunner::class)` and empty actuals for Desktop and iOS. Each module with
-  tests has its own copy (`core`, `serialization-kotlinx`). **A test class that doesn't extend it fails on Android**
+- Every test class in `commonTest` extends **`PlatformTest`** from `:internal-test-utils`: an
+  `expect abstract class` with an Android actual annotated `@RunWith(RobolectricTestRunner::class)` and empty
+  actuals for Desktop and iOS. `@RunWith` is inherited, so it applies to the test classes of every module. **A test class that doesn't extend it fails on Android**
   with "Method ... not mocked" or `initializationError`.
-- `compose` runs Compose UI tests (`runComposeUiTest`) on all three platforms. On Android they need
-  `ui-test-manifest` and a current Espresso (Compose's own Espresso 3.5 crashes on Robolectric's newer SDKs). On
-  Desktop they need the rendering runtime for the current OS; `compose/build.gradle.kts` picks it.
+- `compose` and `compose-serialization-kotlinx` run Compose UI tests (`runComposeUiTest`) on all three platforms. On
+  Android they need `ui-test-manifest` and a current Espresso (Compose's own Espresso 3.5 crashes on Robolectric's
+  newer SDKs). On Desktop they need the rendering runtime for the current OS, which the module's build script picks
+  with `currentDesktopOs` from `build-logic`.
+- Fragment tests build a `FragmentActivity` with `Robolectric.buildActivity`, add Fragments with `commitNow()`, and
+  drive the lifecycle through the `ActivityController` (`pause()`, `stop()`, `start()`, `recreate()`). Work posted
+  to `Dispatchers.Main` runs when the test idles the main looper (`shadowOf(Looper.getMainLooper()).idle()`).
 - Host tests run on Android SDK 37 (`compileSdk`), which needs Java 21, so they use a Java 21 toolchain even when
   Gradle runs on 17. Without it every test class fails with "Android SDK 37 requires Java 21".
 - The first run downloads Robolectric's Android framework jar into `~/.m2`. Later runs take about 2 seconds per module.
@@ -34,8 +55,10 @@ On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolec
 
 ```bash
 # What CI runs first (fast, JVM only)
-./gradlew :core:desktopTest :serialization-kotlinx:desktopTest \
-  :core:testAndroidHostTest :serialization-kotlinx:testAndroidHostTest
+./gradlew :core:desktopTest :serialization-kotlinx:desktopTest :compose:desktopTest :compose-serialization-kotlinx:desktopTest \
+  :core:testAndroidHostTest :serialization-kotlinx:testAndroidHostTest :compose:testAndroidHostTest \
+  :compose-serialization-kotlinx:testAndroidHostTest :fragment:testAndroidHostTest \
+  :fragment-serialization-kotlinx:testAndroidHostTest checkKotlinAbi
 
 # Every available target of a module (Desktop + iOS simulator on macOS with Xcode)
 ./gradlew :core:allTests
@@ -49,6 +72,7 @@ On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolec
 
 # Android host tests that only exist for Android
 ./gradlew :compose:testAndroidHostTest
+./gradlew :fragment:testAndroidHostTest :fragment-serialization-kotlinx:testAndroidHostTest
 
 # Android UI tests (needs a running emulator or device, API 24+)
 ./gradlew :androidApp:connectedAndroidTest

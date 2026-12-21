@@ -2,6 +2,8 @@ plugins {
     id("plugins.android.library")
     id("plugins.dokka")
     alias(libs.plugins.vanniktech.publish)
+    // For the @Serializable classes in the tests
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -14,6 +16,9 @@ kotlin {
             api(projects.core)
             api(projects.fragment)
             api(projects.serializationKotlinx)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(projects.internalTestUtils)
         }
     }
 }
