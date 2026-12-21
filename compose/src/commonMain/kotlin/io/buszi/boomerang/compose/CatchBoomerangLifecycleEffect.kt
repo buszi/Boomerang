@@ -6,6 +6,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.buszi.boomerang.core.Boomerang
 import io.buszi.boomerang.core.BoomerangCatcher
+import io.buszi.boomerang.core.ObservableBoomerangStore
+import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.assertValidForBoomerangCatcher
 import io.buszi.boomerang.core.eventBoomerangCatcher
 
@@ -13,6 +15,11 @@ import io.buszi.boomerang.core.eventBoomerangCatcher
  * A Composable effect that tries to catch a boomerang value from the BoomerangStore when a specific lifecycle event occurs.
  * This effect is typically used to process data that was stored in the BoomerangStore when the UI becomes visible.
  * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/commonMain/kotlin/io/buszi/boomerang/ComposePreviewApp.kt)
+ *
+ * If the store is an [ObservableBoomerangStore] (experimental), it also tries to catch every time a value is stored
+ * while the lifecycle is at least at the state [lifecycleEvent] leads to, so a screen that stays visible gets the
+ * value without waiting for its next lifecycle event. Every other variant of this effect calls this one, so they all
+ * behave the same way.
  *
  * @param key The key to try to catch the value for
  * @param lifecycleEvent The lifecycle event that triggers the catch attempt (default is ON_START)
@@ -31,6 +38,12 @@ public fun CatchBoomerangLifecycleEffect(
     val store = LocalBoomerangStore.current
     LifecycleEventEffect(lifecycleEvent) {
         store.tryConsumeValue(currentKey.value, currentCatcher.value)
+    }
+
+    @OptIn(ExperimentalBoomerangApi::class)
+    if (store is ObservableBoomerangStore) {
+        val currentLifecycleEvent = rememberUpdatedState(lifecycleEvent)
+        CatchOnStoreChangeEffect(store, currentKey, currentLifecycleEvent, currentCatcher)
     }
 }
 
@@ -54,7 +67,7 @@ public inline fun ConsumeBoomerangLifecycleEffect(
     CatchBoomerangLifecycleEffect(
         key = key,
         lifecycleEvent = lifecycleEvent,
-        catcher = BoomerangCatcher { boomerang ->
+        catcher = { boomerang ->
             catcher(boomerang)
             true
         }

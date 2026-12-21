@@ -17,8 +17,9 @@ import kotlinx.coroutines.launch
  * instead of waiting for their next lifecycle event.
  *
  * Wrap the store where it is created, for example
- * `CompositionHostedBoomerangStoreScope(init = { ObservableBoomerangStore() })`, and catch with the observable
- * variants of the catching functions. Every other catcher works as before.
+ * `CompositionHostedBoomerangStoreScope(init = { ObservableBoomerangStore() })`. The catching functions need no
+ * changes: with this store they catch on their lifecycle event as before, and also when a value is stored while
+ * their screen is at least at the state that event leads to. Compose catchers support this so far.
  *
  * All operations go to [delegate], so this store saves and restores exactly like the store it wraps. It only adds
  * a change counter, which is not part of the saved state. Like every store, use it from the main thread only.

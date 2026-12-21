@@ -123,10 +123,14 @@ sheet or next to another pane. `ObservableBoomerangStore` (`core`, `@Experimenta
 wraps another store and counts the changes that can give a catcher something new (`storeValue`, `storeEvent`,
 `restoreState`) in an internal `StateFlow`. The counter is not part of `packState()`.
 
-- **It adds to the lifecycle path, it doesn't replace it.** `CatchObservableBoomerangLifecycleEffect` runs
-  `CatchBoomerangLifecycleEffect` as before, plus `launchCatchingOnChange` (`@InternalBoomerangApi`, shared by the
-  integration modules). That function catches on each change, but only while the lifecycle is at least at the state
-  the catcher's event leads to. A stopped screen still waits for its event.
+- **The store turns it on, not the catcher.** There are no separate catching functions. When the provided store is an
+  `ObservableBoomerangStore`, `CatchBoomerangLifecycleEffect` also starts `launchCatchingOnChange`
+  (`@InternalBoomerangApi`, shared by the integration modules) from the internal `CatchOnStoreChangeEffect`. Every
+  other Compose catcher, the serialization ones included, calls `CatchBoomerangLifecycleEffect`, so they all get it.
+  With any other store nothing changes. Making this the default later means making the default store observable.
+- **It adds to the lifecycle path, it doesn't replace it.** The lifecycle event still catches as before.
+  `launchCatchingOnChange` catches on each change, but only while the lifecycle is at least at the state the
+  catcher's event leads to. A stopped screen still waits for its event.
 - **No change is missed between the two paths.** `launchCatchingOnChange` reads the counter when it is called, not
   when its coroutine starts. That's why the Compose effect launches it from a `DisposableEffect` (same apply pass as
   the lifecycle effect) and not a `LaunchedEffect`, whose body only starts on a later dispatch.
