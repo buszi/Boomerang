@@ -51,6 +51,9 @@ public fun CatchBoomerangLifecycleEffect(
  * A Composable effect that tries to catch a boomerang value from the BoomerangStore when a specific lifecycle event occurs.
  * This is an inline version that accepts a lambda function instead of a BoomerangCatcher.
  * This effect is typically used to process data that was stored in the BoomerangStore when the UI becomes visible.
+ *
+ * With an [ObservableBoomerangStore] (experimental) it also catches values stored while the screen is visible, like
+ * [CatchBoomerangLifecycleEffect].
  * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/commonMain/kotlin/io/buszi/boomerang/ComposePreviewApp.kt)
  *
  * @param key The key to try to catch the value for
@@ -80,6 +83,9 @@ public inline fun ConsumeBoomerangLifecycleEffect(
  *
  * Unlike the more general CatchBoomerangLifecycleEffect, this function is specifically
  * designed for handling simple event notifications without additional data.
+ *
+ * With an [ObservableBoomerangStore] (experimental) it also catches values stored while the screen is visible, like
+ * [CatchBoomerangLifecycleEffect].
  * [Example usage](https://github.com/buszi/Boomerang/blob/main/app/src/commonMain/kotlin/io/buszi/boomerang/ComposePreviewApp.kt)
  *
  * @param key The event key to catch

@@ -26,6 +26,9 @@ import kotlin.coroutines.ContinuationInterceptor
  * All operations go to [delegate], so this store saves and restores exactly like the store it wraps. It only adds
  * a change counter, which is not part of the saved state. Like every store, use it from the main thread only.
  *
+ * Experimental since 1.8.0, so the behavior may still change. The plan is to make catching on store changes the
+ * default for every store in 2.0.0, after which wrapping a store in this class won't be needed.
+ *
  * @param delegate The store that holds the values
  */
 @ExperimentalBoomerangApi

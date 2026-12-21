@@ -22,6 +22,7 @@ internal const val BOOMERANG_STORE_STATE_KEY: String = "default_boomerang_store_
  *
  * [init] has to create the same kind of store every time, so it can read the state the previous one saved: the store
  * is restored with `init().restoreState(…)`, the same way `rememberBoomerangStore` restores one in Compose.
+ * To catch results on Fragments that stay visible, create an `ObservableBoomerangStore()` (experimental) here.
  * [Example usage](https://github.com/buszi/Boomerang/blob/main/androidApp/src/main/kotlin/io/buszi/boomerang/FullFragmentPreviewActivity.kt)
  *
  * @param savedInstanceState The Bundle containing the saved state, or null if there is no saved state

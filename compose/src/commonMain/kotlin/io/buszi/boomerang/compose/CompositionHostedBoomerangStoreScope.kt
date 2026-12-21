@@ -25,7 +25,8 @@ public fun CompositionHostedDefaultBoomerangStoreScope(content: @Composable () -
 /**
  * A Composable function that creates a custom BoomerangStore and provides it to its content via LocalBoomerangStore.
  * The store is saved and restored across configuration changes using rememberSaveable with a custom saver.
- * This function is useful when you want to use a custom implementation of BoomerangStore instead of the default one.
+ * This function is useful when you want to use a custom implementation of BoomerangStore instead of the default one,
+ * for example `init = { ObservableBoomerangStore() }` (experimental) to catch results on screens that stay visible.
  * It should be used on the top-level of your Compose application before creating Navigation components.
  *
  * @param T The type of BoomerangStore to be created

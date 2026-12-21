@@ -13,6 +13,9 @@ import kotlinx.serialization.Serializable
  * This function uses Kotlinx Serialization to deserialize the caught object before passing it to the catcher function.
  * The catcher function returns a boolean indicating whether the object was successfully handled.
  *
+ * With an [io.buszi.boomerang.core.ObservableBoomerangStore] (experimental) it also catches values stored while the
+ * screen is visible, like [io.buszi.boomerang.compose.CatchBoomerangLifecycleEffect].
+ *
  * @param T The type of serializable object to catch
  * @param key The unique identifier for this effect, used to match the thrown object
  * @param lifecycleEvent The lifecycle event at which to catch the object, defaults to [Lifecycle.Event.ON_START]
@@ -36,6 +39,9 @@ public inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffe
  * 
  * This function is similar to [CatchSerializableLifecycleEffect] but automatically returns true after
  * the catcher function is called, indicating that the object was successfully handled.
+ *
+ * With an [io.buszi.boomerang.core.ObservableBoomerangStore] (experimental) it also catches values stored while the
+ * screen is visible, like [io.buszi.boomerang.compose.CatchBoomerangLifecycleEffect].
  *
  * @param T The type of serializable object to consume
  * @param key The unique identifier for this effect, used to match the thrown object
@@ -64,6 +70,9 @@ public inline fun <reified T : @Serializable Any> ConsumeSerializableLifecycleEf
  * This overload automatically uses [serializableKeyOf] for [T] as the key.
  * The catcher function returns a boolean indicating whether the object was successfully handled.
  *
+ * With an [io.buszi.boomerang.core.ObservableBoomerangStore] (experimental) it also catches values stored while the
+ * screen is visible, like [io.buszi.boomerang.compose.CatchBoomerangLifecycleEffect].
+ *
  * @param T The type of serializable object to catch
  * @param lifecycleEvent The lifecycle event at which to catch the object, defaults to [Lifecycle.Event.ON_START]
  * @param catcher A function that processes the caught object and returns true if it was handled successfully
@@ -86,6 +95,9 @@ public inline fun <reified T : @Serializable Any> CatchSerializableLifecycleEffe
  * This overload automatically uses [serializableKeyOf] for [T] as the key and is similar to 
  * [CatchSerializableLifecycleEffect] but automatically returns true after the catcher function is called,
  * indicating that the object was successfully handled.
+ *
+ * With an [io.buszi.boomerang.core.ObservableBoomerangStore] (experimental) it also catches values stored while the
+ * screen is visible, like [io.buszi.boomerang.compose.CatchBoomerangLifecycleEffect].
  *
  * @param T The type of serializable object to consume
  * @param lifecycleEvent The lifecycle event at which to consume the object, defaults to [Lifecycle.Event.ON_START]

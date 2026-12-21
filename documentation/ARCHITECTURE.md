@@ -145,7 +145,8 @@ wraps another store and counts the changes that can give a catcher something new
   (`@InternalBoomerangApi`, shared by the integration modules) from the internal `CatchOnStoreChangeEffect`. Every
   other Compose catcher, the serialization ones included, calls `CatchBoomerangLifecycleEffect`, so they all get it.
   In Fragment the same goes for `catchBoomerangWithLifecycleEvent` and the internal `catchOnStoreChange`. With any
-  other store nothing changes. Making this the default later means making the default store observable.
+  other store nothing changes. It is experimental in 1.8.0; the plan is to make it the default in 2.0.0, which means
+  making the default store observable.
 - **It adds to the lifecycle path, it doesn't replace it.** The lifecycle event still catches as before.
   `launchCatchingOnChange` catches on each change, but only while the lifecycle is at least at the state the
   catcher's event leads to. A stopped screen still waits for its event.
