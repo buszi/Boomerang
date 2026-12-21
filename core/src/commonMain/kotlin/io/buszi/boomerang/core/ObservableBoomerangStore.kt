@@ -4,14 +4,15 @@ import androidx.lifecycle.Lifecycle
 import io.buszi.boomerang.core.BoomerangConfig.logger
 import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.annotation.InternalBoomerangApi
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import kotlin.coroutines.ContinuationInterceptor
 
 /**
@@ -64,9 +65,9 @@ public class ObservableBoomerangStore(
  * Starts catching [key] in [scope] every time this store changes while [lifecycle] is at least at the state
  * [lifecycleEvent] leads to. Catching on the lifecycle event itself is not part of this; callers do that as before.
  *
- * [scope] has to run on the main thread with a dispatcher that dispatches (not `Dispatchers.Main.immediate` or
- * `Dispatchers.Unconfined`), so a catch always runs after the call that stored the value has returned. A scope
- * without a dispatcher, or with one that doesn't dispatch, is rejected with an [IllegalArgumentException].
+ * [scope] has to run on the main thread. A catch always runs in a later dispatch, after the call that stored the value
+ * has returned, also with a dispatcher that can resume in place such as `Dispatchers.Main.immediate`. A scope without
+ * a dispatcher, or with `Dispatchers.Unconfined`, is rejected with an [IllegalArgumentException].
  *
  * Changes made before this call are not caught here. Values a catcher stores itself, for example to forward a result
  * under the same key, don't make it catch again. Cancel the returned [Job], or [scope], to stop catching.
@@ -82,12 +83,13 @@ public fun ObservableBoomerangStore.launchCatchingOnChange(
     key: () -> String,
     catcher: () -> BoomerangCatcher,
 ): Job {
-    // Only what can be told apart is checked: no dispatcher at all (launch would use Dispatchers.Default), or one
-    // that runs in place. Other interceptors are allowed; Compose UI tests on Android wrap their dispatcher in one.
+    // Only what is wrong for every call is checked: no dispatcher at all (launch would use Dispatchers.Default), or
+    // Unconfined (runs on whatever thread stored the value). Whether a dispatcher resumes in place can't be checked
+    // here, because isDispatchNeeded can answer differently on every call; the yield below covers that case.
     val interceptor = scope.coroutineContext[ContinuationInterceptor]
-    require(interceptor != null && (interceptor !is CoroutineDispatcher || interceptor.isDispatchNeeded(scope.coroutineContext))) {
-        "Catching on store changes needs a scope whose dispatcher dispatches, like Dispatchers.Main, " +
-            "not Dispatchers.Main.immediate or Dispatchers.Unconfined. It was given $interceptor."
+    require(interceptor != null && interceptor != Dispatchers.Unconfined) {
+        "Catching on store changes needs a scope with a main-thread dispatcher, like Dispatchers.Main. " +
+            "It was given $interceptor."
     }
     // Read now, not when the coroutine starts, so a change in between isn't missed
     var handled = version.value
@@ -95,6 +97,9 @@ public fun ObservableBoomerangStore.launchCatchingOnChange(
         version
             .filter { it > handled }
             .collect {
+                // Wait for a later dispatch, so the catch never runs inside the storeValue call that made the change,
+                // even when the dispatcher resumed this coroutine in place
+                yield()
                 if (lifecycle.currentState.isAtLeast(lifecycleEvent().targetState)) {
                     val currentKey = key()
                     logger?.log("ObservableBoomerangStore", "Store changed, trying to consume value for key $currentKey")

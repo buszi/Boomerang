@@ -24,7 +24,7 @@ internal fun Fragment.catchOnStoreChange(
     lifecycleEvent: Lifecycle.Event,
     catcher: BoomerangCatcher,
 ) {
-    // lifecycleScope runs on Dispatchers.Main.immediate, which would catch inside storeValue
+    // Dispatchers.Main instead of lifecycleScope's Main.immediate: a catch waits for a later dispatch anyway
     val scope = CoroutineScope(lifecycleScope.coroutineContext + Dispatchers.Main)
     store.launchCatchingOnChange(
         scope = scope,

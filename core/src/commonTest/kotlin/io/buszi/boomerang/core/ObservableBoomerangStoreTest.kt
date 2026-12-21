@@ -5,12 +5,15 @@ import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
 import io.buszi.boomerang.core.annotation.InternalBoomerangApi
 import io.buszi.boomerang.internal.testutils.PlatformTest
 import io.buszi.boomerang.internal.testutils.TestLifecycleOwner
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -153,7 +156,29 @@ class ObservableBoomerangStoreTest : PlatformTest() {
     }
 
     @Test
-    fun rejectsADispatcherThatDoesNotDispatch() {
+    fun catchesAfterStoreValueReturnsAlsoWithADispatcherThatResumesInPlace() {
+        // Like Dispatchers.Main.immediate on the main thread, or Compose's dispatcher in some phases
+        val queued = ArrayDeque<Runnable>()
+        val inPlace = object : CoroutineDispatcher() {
+            override fun isDispatchNeeded(context: CoroutineContext) = false
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                queued.addLast(block)
+            }
+        }
+        val job = Job()
+        var caught = false
+        CoroutineScope(job + inPlace).catchOnChange { caught = true; true }
+
+        store.storeValue(KEY, boomerangOf("v" to "a"))
+        assertFalse(caught, "Caught inside storeValue")
+
+        while (queued.isNotEmpty()) queued.removeFirst().run()
+        assertTrue(caught)
+        job.cancel()
+    }
+
+    @Test
+    fun rejectsTheUnconfinedDispatcher() {
         assertFailsWith<IllegalArgumentException> {
             CoroutineScope(Job() + Dispatchers.Unconfined).catchOnChange { true }
         }

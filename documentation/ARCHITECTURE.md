@@ -156,15 +156,17 @@ wraps another store and counts the changes that can give a catcher something new
 - **No catch runs twice for one change.** After a catch, the counter is read again, so values the catcher stores
   itself (forwarding under the same key) don't trigger it again. Putting back a value that wasn't caught goes to the
   wrapped store's `storeValue`, which isn't counted.
-- **The caller picks the dispatcher.** It has to run on the main thread and has to dispatch, so a catch runs after
-  `storeValue` has returned, never inside it. `core` doesn't use `Dispatchers.Main` itself: Desktop only has it with
+- **The caller picks the dispatcher.** It has to run on the main thread. A catch runs after `storeValue` has
+  returned, never inside it: before each catch the coroutine calls `yield()`, which always waits for a later dispatch,
+  even on a dispatcher that resumed it in place (`Main.immediate`). `core` doesn't use `Dispatchers.Main` itself: Desktop only has it with
   `kotlinx-coroutines-swing` (the sample Desktop app doesn't have it), and Compose UI tests drive the composition's
   dispatcher, not `Dispatchers.Main`. Compose uses its effect dispatcher (`rememberCoroutineScope`). `fragment` uses
   `lifecycleScope` with `Dispatchers.Main`, because `lifecycleScope` defaults to `Main.immediate`.
-  `launchCatchingOnChange` throws for a scope without a dispatcher, and for a dispatcher that doesn't dispatch
-  (`isDispatchNeeded` is `false`), which catches `Main.immediate` and `Unconfined`. A `ContinuationInterceptor` that
-  isn't a `CoroutineDispatcher` is allowed, because Compose UI tests on Android wrap their dispatcher in one. That it
-  runs on the main thread can't be checked in common code.
+  `launchCatchingOnChange` throws for a scope without a dispatcher and for `Unconfined`. It doesn't check
+  `isDispatchNeeded`: a dispatcher can answer differently on every call. Compose 1.13's `FlushCoroutineDispatcher`
+  on Desktop and iOS asks the dispatcher it wraps, and answered `false` when the effect started although it
+  dispatches later, so such a check rejected Compose's own dispatcher. That the scope runs on the main thread can't be
+  checked in common code.
 - **Fragment starts it on the first lifecycle event, not in `onCreate`.** `catchBoomerangWithLifecycleEvent` looks up
   the store only when its event fires, because a Fragment the Activity restores is created inside the Activity's
   `super.onCreate`, before the Activity has created its store. The change catching starts there too, right after the
