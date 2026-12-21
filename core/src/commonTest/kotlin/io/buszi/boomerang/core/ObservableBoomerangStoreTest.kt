@@ -154,6 +154,43 @@ class ObservableBoomerangStoreTest : PlatformTest() {
     }
 
     @Test
+    fun aChangeAlreadyCaughtOnTheLifecycleEventIsNotCaughtAgainOnTheChange() = runTest {
+        // Like above, but the screen starts before its change catcher has seen the change: the change was stored
+        // while it was stopped, and the lifecycle catch got to it first and forwarded it
+        var calls = 0
+        val forwarder = BoomerangCatcher { boomerang ->
+            calls++
+            store.storeValue(KEY, boomerangOf("v" to "${boomerang.getString("v")} forwarded"))
+            true
+        }
+        backgroundScope.catchOnChange(catcher = forwarder)
+        owner.registry.currentState = Lifecycle.State.CREATED
+        runCurrent()
+        store.storeValue(KEY, boomerangOf("v" to "a"))
+
+        owner.registry.currentState = Lifecycle.State.STARTED
+        store.tryConsumeValue(KEY, forwarder)
+        runCurrent()
+
+        assertEquals(1, calls)
+        assertEquals("a forwarded", store.getValue(KEY)?.getString("v"))
+    }
+
+    @Test
+    fun anotherCatcherOfTheSameKeyStillCatchesAfterALifecycleCatchThatLeftTheValue() = runTest {
+        // Two screens catch the same key; one of them catches on its lifecycle event and leaves the value
+        var caught: String? = null
+        backgroundScope.catchOnChange { caught = it.getString("v"); true }
+        runCurrent()
+
+        store.storeValue(KEY, boomerangOf("v" to "a"))
+        store.tryConsumeValue(KEY) { false }
+        runCurrent()
+
+        assertEquals("a", caught)
+    }
+
+    @Test
     fun aValueStoredWhileAnotherKeyIsCaughtIsCaught() = runTest {
         // Forwarding to another screen that is visible: its catcher gets the value right away
         var caught: String? = null

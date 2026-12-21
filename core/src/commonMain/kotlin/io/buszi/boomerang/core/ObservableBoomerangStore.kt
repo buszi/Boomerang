@@ -84,6 +84,16 @@ public class ObservableBoomerangStore(
         // Overridden to know which keys are being caught, see changed(). Every catch goes through here, whether it
         // comes from a store change or from a lifecycle event, so both are covered.
         //
+        // This catch looks at the store as it is now, so every change before it is handled for this catcher's own
+        // watcher. Without this, a change stored while the screen was stopped could still be waiting in the
+        // watcher's coroutine when the screen starts and its lifecycle catch takes (and maybe forwards) the value;
+        // the coroutine would then catch whatever is under the key now, a forwarded value included. Only the same
+        // catcher is matched: the lifecycle path and the change path of one screen share their catcher instance,
+        // while another screen catching the same key may still need the change.
+        watchers.forEach { watcher ->
+            if (watcher.catcher() === catcher && watcher.key() == key) watcher.handled = watcher.latestChange
+        }
+        //
         // The catch itself goes to the delegate on purpose: when the catcher doesn't catch, the delegate puts the
         // value back with its own storeValue, which isn't counted as a change, so it doesn't wake the catchers again.
         keysBeingCaught += key
@@ -119,14 +129,23 @@ public class ObservableBoomerangStore(
     }
 
     /**
-     * The store's record of one running [launchCatchingOnChange]: which key it catches, and the last change that is
-     * new to it. Its coroutine catches when [latestChange] has moved past the last change it handled.
+     * The store's record of one running [launchCatchingOnChange]: which key it catches, the last change that is
+     * new to it, and the last change it has handled. Its coroutine catches when [latestChange] has moved past
+     * [handled].
      *
      * @property key The key being caught, read on every change because a Compose catcher's key can change
+     * @property catcher The catcher, read like [key]; [tryConsumeValue] compares it to recognize this watcher's own
+     * catcher when it catches on its lifecycle event
      */
-    internal class Watcher(val key: () -> String) {
+    internal class Watcher(val key: () -> String, val catcher: () -> BoomerangCatcher) {
         /** The version of the last change that is new to this watcher; [changed] leaves it alone for its own key. */
         var latestChange = 0
+
+        /**
+         * The version of the last change this watcher's catcher has dealt with: set by its coroutine, and by
+         * [tryConsumeValue] when the same catcher catches on its lifecycle event.
+         */
+        var handled = 0
     }
 }
 
@@ -163,18 +182,19 @@ public fun ObservableBoomerangStore.launchCatchingOnChange(
     }
     // Registered now, not when the coroutine starts, so a change in between isn't missed. latestChange starts at 0,
     // so changes made before this call are never new to it.
-    val watcher = ObservableBoomerangStore.Watcher(key)
+    val watcher = ObservableBoomerangStore.Watcher(key, catcher)
     watchers += watcher
-    var handled = watcher.latestChange
     val job = scope.launch {
         version.collect {
             // Wait for a later dispatch, so the catch never runs inside the storeValue call that made the change,
             // even when the dispatcher resumed this coroutine in place
             yield()
-            if (watcher.latestChange > handled) {
+            // Checked after the yield: in between, the screen may have started and caught on its lifecycle event,
+            // which marks the change as handled (see tryConsumeValue)
+            if (watcher.latestChange > watcher.handled) {
                 // Handled even when the screen is below its state: a value stored while it is stopped is left for
                 // its lifecycle event, which catches it as without this store
-                handled = watcher.latestChange
+                watcher.handled = watcher.latestChange
                 if (lifecycle.currentState.isAtLeast(lifecycleEvent().targetState)) {
                     val currentKey = key()
                     logger?.log("ObservableBoomerangStore", "Store changed, trying to consume value for key $currentKey")

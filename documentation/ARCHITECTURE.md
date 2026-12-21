@@ -157,7 +157,10 @@ wraps another store and counts the changes that can give a catcher something new
   lifecycle event (it wraps `tryConsumeValue`). A change made while key K is being caught doesn't count as new for
   K's change catchers, so a catcher that forwards a result under its own key doesn't catch it again. This has to
   cover the lifecycle path too: a Fragment stays alive while stopped, so its change catcher runs while its lifecycle
-  catch forwards. Watchers of other keys still see the change. Putting back a value that wasn't caught goes to the
+  catch forwards. Watchers of other keys still see the change. A catch also marks every earlier change as handled
+  for the watcher of the same catcher (the lifecycle and change paths share one catcher instance): a change stored
+  while the screen was stopped can still be queued in the watcher's coroutine when the screen starts and its
+  lifecycle catch takes the value, and the coroutine must not then catch what is under the key now. Putting back a value that wasn't caught goes to the
   wrapped store's `storeValue`, which isn't counted at all.
 - **The caller picks the dispatcher.** It has to run on the main thread. A catch runs after `storeValue` has
   returned, never inside it: before each catch the coroutine calls `yield()`, which always waits for a later dispatch,

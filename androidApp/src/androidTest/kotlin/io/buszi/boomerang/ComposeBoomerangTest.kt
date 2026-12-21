@@ -2,6 +2,7 @@ package io.buszi.boomerang
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,6 +29,11 @@ class ComposeBoomerangTest {
     }
 
     private fun assertShown(text: String) {
+        // A catch on a store change runs in a coroutine on Compose's UI dispatcher, which can wait for the next frame.
+        // waitForIdle doesn't always wait for that on a slow emulator, so wait for the text itself.
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
         composeTestRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
     }
 
