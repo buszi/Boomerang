@@ -98,6 +98,7 @@ the same key is *not* treated as an event.
 |---|---|---|---|---|
 | Compose: `CompositionHosted(Default)BoomerangStoreScope` | `rememberBoomerangStore` | `rememberSaveable` with a `Saver` that uses `packState`/`restoreState` (a `Bundle` on Android, in memory on iOS/Desktop) | Android: yes | Android only |
 | Activity: `BoomerangStoreHost` + `createOrRestoreBoomerangStore` / `saveBoomerangStoreState` | The Activity, in `onCreate` | `onSaveInstanceState` | yes | yes |
+| Fragment: a parent Fragment that is a `BoomerangStoreHost`, same functions | The parent Fragment, in `onCreate` | Its `onSaveInstanceState` | yes | yes |
 | Mixed: `ActivityHostedBoomerangStoreScope` | The Activity (above), shared with Compose | The Activity | yes | yes |
 
 On every platform the Compose-hosted store also survives leaving the composition while its saveable state is kept,
@@ -108,6 +109,18 @@ for example as a navigation destination on the back stack (`RememberBoomerangSto
 `init()`. So `init` has to create the same kind of store every time. The older `createOrRestoreDefaultBoomerangStore`
 and `saveDefaultBoomerangStoreState` are deprecated wrappers that use the same `Bundle` key, so apps can switch
 without losing saved state. The deprecated save still throws for a store that isn't a `DefaultBoomerangStore`.
+
+`findBoomerangStore()` uses the **nearest** `BoomerangStoreHost` above a Fragment: parent Fragments first, then the
+Activity. This matches nested `CompositionHostedBoomerangStoreScope`s in Compose. Two rules keep it predictable:
+
+- **The Fragment itself doesn't count.** A host provides its store to its children; its own results go to the store
+  above it, the same as for Fragments of an Activity.
+- **The nearest host is used even if it has no store yet.** `findBoomerangStore()` throws then instead of trying a
+  host further up, which would split one screen's results between two stores.
+
+It works with restoration for the same reason as the Activity: a restored child is created inside its parent's
+`super.onCreate`, before the parent creates its store, but catchers only look up the store when their event fires
+(`FindBoomerangStoreTest`).
 
 ## Catching on lifecycle events
 

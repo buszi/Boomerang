@@ -39,6 +39,31 @@ This creates a `DefaultBoomerangStore` and makes it available to all Fragments i
 
 `createOrRestoreDefaultBoomerangStore` and `saveDefaultBoomerangStoreState` are deprecated in favour of these two. They save the same state, so switching doesn't lose it.
 
+### A store per parent Fragment
+
+A Fragment can host a store for its child Fragments too, for example a Fragment with its own navigation graph. Implement `BoomerangStoreHost` on it and create and save the store the same way as in the Activity:
+
+```kotlin
+class CheckoutFlowFragment : Fragment(), BoomerangStoreHost {
+
+    override var boomerangStore: BoomerangStore? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        createOrRestoreBoomerangStore(savedInstanceState) { DefaultBoomerangStore() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        saveBoomerangStoreState(outState)
+    }
+}
+```
+
+`findBoomerangStore()`, and every catcher, uses the nearest host above the Fragment: its parent Fragment, that Fragment's parent and so on, and finally the Activity. The hosting Fragment itself uses the store above it, like the Activity's Fragments do, so its own results still go to its parent. Results stored in a child store stay there: a screen outside the parent Fragment won't see them.
+
+Compose content in such a Fragment doesn't see its store: `ActivityHostedBoomerangStoreScope` only looks at the Activity.
+
 ## Usage
 
 ### Accessing the store
@@ -125,7 +150,7 @@ store.tryConsumeValue("some_key") { boomerang ->
 
 | Component | What it does |
 |-----------|-------------|
-| `findBoomerangStore()` | Finds the `BoomerangStore` from the hosting Activity |
+| `findBoomerangStore()` | Finds the `BoomerangStore` of the nearest host: a parent Fragment or the Activity |
 | `catchBoomerangWithLifecycleEvent` | Catches a result at a lifecycle event |
 | `catchEventBoomerangWithLifecycleEvent` | Catches an event notification at a lifecycle event |
 | `createOrRestoreBoomerangStore` | Creates the store of a `BoomerangStoreHost` with `init`, and restores its saved state |

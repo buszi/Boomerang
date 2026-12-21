@@ -30,7 +30,7 @@ class ObservableStoreCatchingTest {
     private fun launch(
         store: BoomerangStore = ObservableBoomerangStore(),
         register: Fragment.() -> Unit = {
-            catchBoomerangWithLifecycleEvent(KEY) { caught += it.getInt("value"); true }
+            catchBoomerangWithLifecycleEvent(KEY) { caught += it.getInt("value") }
         },
     ): Screen {
         val controller = Robolectric.buildActivity(HostActivity::class.java)
