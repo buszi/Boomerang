@@ -295,7 +295,7 @@ For detailed usage, see the module guides: [Core](core/MODULE.md), [Compose](com
 
 ## Sample App
 
-The sample app covers Compose navigation (Android, Desktop, iOS) and Fragment navigation (Android). The shared code, Desktop app and iOS framework are in `app`, and the Android app is in `androidApp`.
+The sample app covers Compose navigation (Android, Desktop, iOS) and Fragment navigation (Android). Its menu switches between a plain store and the experimental `ObservableBoomerangStore`, with screens where the difference shows: two panes on one screen, and a dialog over a screen. The shared code, Desktop app and iOS framework are in `app`, and the Android app is in `androidApp`.
 
 ## Requirements
 

@@ -10,7 +10,8 @@
 | Compose serialization unit tests | `compose-serialization-kotlinx/src/commonTest` (`SerializableLifecycleEffectTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
 | Fragment unit tests | `fragment/src/androidHostTest` (`CatchBoomerangWithLifecycleEventTest`, `FindBoomerangStoreTest`, `ObservableStoreCatchingTest`, `StoreStateRestorationTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
 | Fragment serialization unit tests | `fragment-serialization-kotlinx/src/androidHostTest` (`SerializableWithLifecycleEventTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
-| UI / integration tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
+| Sample app UI tests | `app/src/commonTest` (`BackStackSampleTest`, `VisibleScreenSampleTest`, with `runComposeUiTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator |
+| Android UI tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
 
 On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolectric. So the same tests check
 `AndroidBoomerang` and its real `Bundle`, with no emulator. Android-only behaviour has its own tests in
@@ -58,7 +59,7 @@ Android-only modules.
 ./gradlew :core:desktopTest :serialization-kotlinx:desktopTest :compose:desktopTest :compose-serialization-kotlinx:desktopTest \
   :core:testAndroidHostTest :serialization-kotlinx:testAndroidHostTest :compose:testAndroidHostTest \
   :compose-serialization-kotlinx:testAndroidHostTest :fragment:testAndroidHostTest \
-  :fragment-serialization-kotlinx:testAndroidHostTest checkKotlinAbi
+  :fragment-serialization-kotlinx:testAndroidHostTest :app:desktopTest checkKotlinAbi
 
 # Every available target of a module (Desktop + iOS simulator on macOS with Xcode)
 ./gradlew :core:allTests
@@ -74,6 +75,9 @@ Android-only modules.
 ./gradlew :compose:testAndroidHostTest
 ./gradlew :fragment:testAndroidHostTest :fragment-serialization-kotlinx:testAndroidHostTest
 
+# The sample app's UI tests, without an emulator
+./gradlew :app:desktopTest :app:iosSimulatorArm64Test
+
 # Android UI tests (needs a running emulator or device, API 24+)
 ./gradlew :androidApp:connectedAndroidTest
 ./gradlew :androidApp:connectedAndroidTest \
@@ -86,8 +90,8 @@ Reports are written to `<module>/build/reports/tests/` (unit tests) and `android
 
 `.github/workflows/android-ui-tests.yml` runs on pushes and pull requests to `main`:
 
-1. `unit-tests`: the Desktop and Android host tests of `core` and `serialization-kotlinx`, the Android host
-   tests of `compose`, and the public API check (`checkKotlinAbi`), on Ubuntu, JDK 17.
+1. `unit-tests`: the command under "What CI runs first" above (the Desktop and Android host tests of every
+   library, the sample app's Desktop UI tests and the public API check), on Ubuntu, JDK 17.
 2. `ui-tests` (only if step 1 passes): `connectedAndroidTest` on an API 29 emulator.
 
 iOS targets are **not** tested in CI. If you change `iosMain` code or anything `expect`/`actual`, run
@@ -103,8 +107,14 @@ iOS targets are **not** tested in CI. If you change `iosMain` code or anything `
 - A test for a bug fix should fail without the fix.
 - Store-level behaviour (catching, events, consume vs. keep) can be tested with `DefaultBoomerangStore`
   directly, without UI. See `DefaultBoomerangStoreTest` and `EventBoomerangCatcherTest`.
-- Lifecycle, navigation and state restoration need the UI tests in `androidApp`. They drive the sample app's screens,
-  so a new library feature usually needs a sample-app screen as well.
+- Lifecycle and navigation behaviour across screens is tested on the sample app, so a new library feature usually
+  needs a sample screen as well. The shared Compose sample is tested in `app/src/commonTest`, which runs on Desktop
+  and iOS without an emulator. Use the in-app back button there (`goBack()`), not the system back.
+- The sample has a switch between a plain store and the observable store (experimental). Test a new behaviour with
+  both: on screens that aren't visible the two have to behave the same, and on visible screens (`TwoPanes`, the
+  dialog over `DialogHost`) the tests describe the difference.
+- `androidApp/src/androidTest` is for what only Android has: the system back button, recreating the Activity, and
+  the Fragment demo.
 - For flaky UI tests, use `composeTestRule.waitUntil { … }`, not sleeps.
 
 ## Trying changes by hand
