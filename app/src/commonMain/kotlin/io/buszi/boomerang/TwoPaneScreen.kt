@@ -1,6 +1,5 @@
 package io.buszi.boomerang
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.buszi.boomerang.compose.LocalBoomerangStore
 import io.buszi.boomerang.compose.serialization.kotlinx.ConsumeSerializableLifecycleEffect
@@ -82,11 +80,10 @@ private fun DetailPane(item: String, modifier: Modifier) {
     var draft by rememberSaveable { mutableStateOf(0) }
     ScreenColumn(modifier = modifier) {
         Text(text = "Detail pane: $item")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { draft-- }) { Text("-") }
-            Text(text = "Draft: $draft")
-            OutlinedButton(onClick = { draft++ }) { Text("+") }
-        }
+        // Stacked, not in a row: each pane gets only half of a phone's width, and a row of controls didn't fit there
+        Text(text = "Draft: $draft")
+        OutlinedButton(onClick = { draft-- }) { Text("-") }
+        OutlinedButton(onClick = { draft++ }) { Text("+") }
         Button(onClick = { store.storeValue(QuantityChanged(item, draft)) }) {
             Text(text = "Save quantity")
         }

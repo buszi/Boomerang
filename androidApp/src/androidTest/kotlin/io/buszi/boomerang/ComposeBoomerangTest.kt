@@ -1,12 +1,15 @@
 package io.buszi.boomerang
 
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.printToString
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -31,8 +34,13 @@ class ComposeBoomerangTest {
     private fun assertShown(text: String) {
         // A catch on a store change runs in a coroutine on Compose's UI dispatcher, which can wait for the next frame.
         // waitForIdle doesn't always wait for that on a slow emulator, so wait for the text itself.
-        composeTestRule.waitUntil(timeoutMillis = 5_000) {
-            composeTestRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        try {
+            composeTestRule.waitUntil(timeoutMillis = 5_000) {
+                composeTestRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (timeout: ComposeTimeoutException) {
+            // Show what was on screen instead, the timeout alone says nothing
+            throw AssertionError("\"$text\" not shown within 5 s. Screen:\n${composeTestRule.onRoot().printToString()}", timeout)
         }
         composeTestRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
     }
