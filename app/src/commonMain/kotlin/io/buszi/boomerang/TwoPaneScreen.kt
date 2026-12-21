@@ -36,7 +36,7 @@ internal data object TwoPanes
 @Serializable
 data class QuantityChanged(val item: String, val quantity: Int)
 
-internal val TWO_PANE_ITEMS = listOf("Apples", "Pears", "Plums")
+val TWO_PANE_ITEMS = listOf("Apples", "Pears", "Plums")
 
 @Composable
 internal fun TwoPaneScreen(navController: NavController) {

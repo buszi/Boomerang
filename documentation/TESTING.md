@@ -11,7 +11,7 @@
 | Fragment unit tests | `fragment/src/androidHostTest` (`CatchBoomerangWithLifecycleEventTest`, `FindBoomerangStoreTest`, `ObservableStoreCatchingTest`, `StoreStateRestorationTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
 | Fragment serialization unit tests | `fragment-serialization-kotlinx/src/androidHostTest` (`SerializableWithLifecycleEventTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
 | Sample app UI tests | `app/src/commonTest` (`BackStackSampleTest`, `VisibleScreenSampleTest`, with `runComposeUiTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator |
-| Android UI tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
+| Android UI tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`, `FragmentBackStackTest`, `FragmentVisibleScreenTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
 
 On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolectric. So the same tests check
 `AndroidBoomerang` and its real `Bundle`, with no emulator. Android-only behaviour has its own tests in
@@ -114,7 +114,10 @@ iOS targets are **not** tested in CI. If you change `iosMain` code or anything `
   both: on screens that aren't visible the two have to behave the same, and on visible screens (`TwoPanes`, the
   dialog over `DialogHost`) the tests describe the difference.
 - `androidApp/src/androidTest` is for what only Android has: the system back button, recreating the Activity, and
-  the Fragment demo.
+  the Fragment demo. The Fragment demo has the same samples as the Compose one, opened with either store
+  (`launchFragmentSample(observableStore)`); `FragmentBackStackTest` runs every case with both stores
+  (`Parameterized`). While a dialog is open, Espresso only checks the dialog's window: read the Fragment's labels with
+  `assertShownUnderDialog`.
 - For flaky UI tests, use `composeTestRule.waitUntil { … }`, not sleeps.
 
 ## Trying changes by hand

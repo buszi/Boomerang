@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The containers of TwoPaneFragment's panes. Fixed IDs, so the child Fragments are restored into them -->
+    <item name="list_pane" type="id" />
+    <item name="detail_pane" type="id" />
+</resources>

@@ -2,7 +2,11 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/full_fragment_navigation"
-    app:startDestination="@id/fragmentA">
+    app:startDestination="@id/fragmentMenu">
+
+    <fragment
+        android:id="@+id/fragmentMenu"
+        android:name="io.buszi.boomerang.FragmentMenu" />
 
     <fragment
         android:id="@+id/fragmentA"
@@ -25,4 +29,16 @@
     <fragment
         android:id="@+id/fragmentC"
         android:name="io.buszi.boomerang.FragmentC" />
+
+    <fragment
+        android:id="@+id/twoPaneFragment"
+        android:name="io.buszi.boomerang.TwoPaneFragment" />
+
+    <fragment
+        android:id="@+id/dialogHostFragment"
+        android:name="io.buszi.boomerang.DialogHostFragment" />
+
+    <fragment
+        android:id="@+id/coverFragment"
+        android:name="io.buszi.boomerang.CoverFragment" />
 </navigation>

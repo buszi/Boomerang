@@ -51,7 +51,7 @@ data class SerializableResult(
 internal const val HOME_KEY = "home"
 internal const val HOME_EVENT_KEY = "home_event"
 const val RESULT_TEXT = "Result from result screen"
-internal val SERIALIZABLE_RESULT = SerializableResult(
+val SERIALIZABLE_RESULT = SerializableResult(
     name = "Serializable name",
     age = 10,
     ids = listOf(1, 2, 3),

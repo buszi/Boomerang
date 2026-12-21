@@ -37,7 +37,7 @@ internal data object ColorDialog
 
 internal const val COLOR_ON_START_KEY = "color_on_start"
 internal const val COLOR_ON_RESUME_KEY = "color_on_resume"
-internal val DIALOG_COLORS = listOf("Red", "Blue")
+val DIALOG_COLORS = listOf("Red", "Blue")
 
 @Composable
 internal fun DialogHostScreen(navController: NavController) {
