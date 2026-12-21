@@ -6,15 +6,15 @@
 |---|---|---|---|
 | Core unit tests | `core/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
 | Serialization unit tests | `serialization-kotlinx/src/commonTest` | `kotlin.test` | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
-| Compose unit tests | `compose/src/commonTest` (`RememberBoomerangStoreTest`, `ObservableStoreCatchingTest`, with `runComposeUiTest`) and `compose/src/androidHostTest` (`FindActivityTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
+| Compose unit tests | `compose/src/commonTest` (`CatchBoomerangLifecycleEffectTest`, `ObservableStoreCatchingTest`, `RememberBoomerangStoreTest`, with `runComposeUiTest`) and `compose/src/androidHostTest` (`ActivityHostedBoomerangStoreScopeTest`, `FindActivityTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
 | Compose serialization unit tests | `compose-serialization-kotlinx/src/commonTest` (`SerializableLifecycleEffectTest`) | `kotlin.test`, Compose UI Test | Desktop (JVM), iOS simulator, Android (JVM with Robolectric) |
-| Fragment unit tests | `fragment/src/androidHostTest` (`FindBoomerangStoreTest`, `ObservableStoreCatchingTest`, `StoreStateRestorationTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
+| Fragment unit tests | `fragment/src/androidHostTest` (`CatchBoomerangWithLifecycleEventTest`, `FindBoomerangStoreTest`, `ObservableStoreCatchingTest`, `StoreStateRestorationTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
 | Fragment serialization unit tests | `fragment-serialization-kotlinx/src/androidHostTest` (`SerializableWithLifecycleEventTest`) | JUnit4, Robolectric | Android (JVM with Robolectric) |
 | UI / integration tests | `androidApp/src/androidTest` (`ComposeBoomerangTest`) | JUnit4, Compose UI Test, Espresso | Android device or emulator |
 
 On Android, `commonTest` runs as host tests (`testAndroidHostTest`) with Robolectric. So the same tests check
 `AndroidBoomerang` and its real `Bundle`, with no emulator. Android-only behaviour has its own tests in
-`androidHostTest` (for example `ToBundleTest` in `core`).
+`androidHostTest` (for example `ToBundleTest` and `AndroidBoomerangListTest` in `core`).
 The UI tests cover `compose`, `fragment` and the `*-serialization-kotlinx` integration modules end to end, on a real
 device, including configuration changes and navigation.
 
