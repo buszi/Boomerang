@@ -116,6 +116,37 @@ for example as a navigation destination on the back stack (`RememberBoomerangSto
   when a screen becomes visible again after back navigation. Earlier events don't fire again on return, and later
   events mean the screen is going away.
 
+### Catching on store changes (experimental)
+
+Lifecycle events don't fire for a screen that stays visible while a result is stored, for example under a bottom
+sheet or next to another pane. `ObservableBoomerangStore` (`core`, `@ExperimentalBoomerangApi`) covers that case. It
+wraps another store and counts the changes that can give a catcher something new (`storeValue`, `storeEvent`,
+`restoreState`) in an internal `StateFlow`. The counter is not part of `packState()`.
+
+- **It adds to the lifecycle path, it doesn't replace it.** `CatchObservableBoomerangLifecycleEffect` runs
+  `CatchBoomerangLifecycleEffect` as before, plus `launchCatchingOnChange` (`@InternalBoomerangApi`, shared by the
+  integration modules). That function catches on each change, but only while the lifecycle is at least at the state
+  the catcher's event leads to. A stopped screen still waits for its event.
+- **No change is missed between the two paths.** `launchCatchingOnChange` reads the counter when it is called, not
+  when its coroutine starts. That's why the Compose effect launches it from a `DisposableEffect` (same apply pass as
+  the lifecycle effect) and not a `LaunchedEffect`, whose body only starts on a later dispatch.
+- **No catch runs twice for one change.** After a catch, the counter is read again, so values the catcher stores
+  itself (forwarding under the same key) don't trigger it again. Putting back a value that wasn't caught goes to the
+  wrapped store's `storeValue`, which isn't counted.
+- **The caller picks the dispatcher.** It has to run on the main thread and has to dispatch, so a catch runs after
+  `storeValue` has returned, never inside it. `core` doesn't use `Dispatchers.Main` itself: Desktop only has it with
+  `kotlinx-coroutines-swing` (the sample Desktop app doesn't have it), and Compose UI tests drive the composition's
+  dispatcher, not `Dispatchers.Main`. Compose uses its effect dispatcher (`rememberCoroutineScope`). An Android-only
+  integration such as `fragment` can use `Dispatchers.Main`, but not `Main.immediate`, which `lifecycleScope` uses by
+  default.
+- **It still holds no references to screens (rule 5).** While a catcher collects the counter, the `StateFlow` holds
+  its coroutine, but only until that coroutine is cancelled: when the composable leaves the composition, or with the
+  lifecycle that launched it. Nothing of it is in the store's data or saved state. Don't replace this with a
+  listener registry that callers have to clean up themselves.
+
+The catcher itself stays a plain `BoomerangCatcher`, not a suspend function: it only delivers the result. Coroutines
+appear in the public API only in `@InternalBoomerangApi` declarations.
+
 ## Design rules
 
 These are the guarantees users rely on. A change that breaks one needs a deliberate decision and a note in the release.

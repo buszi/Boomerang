@@ -4,6 +4,10 @@ public final class io/buszi/boomerang/compose/CatchBoomerangLifecycleEffectKt {
 	public static final fun ConsumeBoomerangLifecycleEffect (Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class io/buszi/boomerang/compose/CatchObservableBoomerangLifecycleEffectKt {
+	public static final fun CatchObservableBoomerangLifecycleEffect (Ljava/lang/String;Landroidx/lifecycle/Lifecycle$Event;Lio/buszi/boomerang/core/BoomerangCatcher;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/buszi/boomerang/compose/CompositionHostedBoomerangStoreScopeKt {
 	public static final fun CompositionHostedBoomerangStoreScope (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 	public static final fun CompositionHostedDefaultBoomerangStoreScope (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V

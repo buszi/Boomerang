@@ -13,10 +13,13 @@ kotlin {
         commonMain.dependencies {
             // Lifecycle.Event is part of the public API
             api(libs.androidx.lifecycle.common)
+            // StateFlow and Job in ObservableBoomerangStore; lifecycle-common already depends on it
+            api(libs.kotlinx.coroutines.core)
         }
 
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

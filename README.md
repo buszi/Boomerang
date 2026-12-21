@@ -311,6 +311,7 @@ Boomerang depends on these versions, which are the minimums your app gets. Newer
 | JetBrains AndroidX Lifecycle | 2.9.6 | all modules |
 | AndroidX Fragment | 1.8.9 | `fragment`, `fragment-serialization-kotlinx` |
 | Kotlinx Serialization | 1.9.0 | `*-serialization-kotlinx` |
+| Kotlinx Coroutines | 1.8.1 | all modules |
 
 ## Contributing
 

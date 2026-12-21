@@ -1,18 +1,18 @@
 package io.buszi.boomerang.compose
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.buszi.boomerang.core.BoomerangCatcher
-import io.buszi.boomerang.core.BoomerangConfig
+import io.buszi.boomerang.core.ObservableBoomerangStore
 import io.buszi.boomerang.core.annotation.ExperimentalBoomerangApi
-import io.buszi.boomerang.core.assertValidForBoomerangCatcher
-import kotlinx.coroutines.flow.filter
+import io.buszi.boomerang.core.annotation.InternalBoomerangApi
+import io.buszi.boomerang.core.launchCatchingOnChange
 
+@OptIn(InternalBoomerangApi::class)
 @ExperimentalBoomerangApi
 @Composable
 public fun CatchObservableBoomerangLifecycleEffect(
@@ -20,9 +20,6 @@ public fun CatchObservableBoomerangLifecycleEffect(
     lifecycleEvent: Lifecycle.Event = Lifecycle.Event.ON_START,
     catcher: BoomerangCatcher,
 ) {
-    lifecycleEvent.assertValidForBoomerangCatcher()
-    CatchBoomerangLifecycleEffect(key, lifecycleEvent, catcher)
-
     val store = (LocalBoomerangStore.current as? ObservableBoomerangStore) ?: error(
         """
         Boomerang Experimental Observable Api misuse.
@@ -31,24 +28,24 @@ public fun CatchObservableBoomerangLifecycleEffect(
         """.trimIndent()
     )
 
+    CatchBoomerangLifecycleEffect(key, lifecycleEvent, catcher)
+
     val currentKey = rememberUpdatedState(key)
     val currentLifecycleEvent = rememberUpdatedState(lifecycleEvent)
     val currentCatcher = rememberUpdatedState(catcher)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
 
-    LaunchedEffect(store, lifecycle) {
-        var handled = Snapshot.withoutReadObservation { store.version }
-        snapshotFlow { store.version }
-            .filter { it > handled }
-            .collect {
-                if (lifecycle.currentState.isAtLeast(currentLifecycleEvent.value.targetState)) {
-                    BoomerangConfig.logger?.log(
-                        tag = "ObservableBoomerang",
-                        message = "Consume value with key '${currentKey.value}' triggered by ObservableBoomerangStore.",
-                    )
-                    store.tryConsumeValue(currentKey.value, currentCatcher.value)
-                }
-                handled = Snapshot.withoutReadObservation { store.version }
-            }
+    // A DisposableEffect, not a LaunchedEffect: it starts in the same apply pass as the lifecycle effect above,
+    // so a value stored right after that one has run is still caught here
+    DisposableEffect(store, lifecycle) {
+        val job = store.launchCatchingOnChange(
+            scope = scope,
+            lifecycle = lifecycle,
+            lifecycleEvent = { currentLifecycleEvent.value },
+            key = { currentKey.value },
+            catcher = { currentCatcher.value },
+        )
+        onDispose { job.cancel() }
     }
 }

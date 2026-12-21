@@ -6,6 +6,14 @@
 // - Show declarations: true
 
 // Library unique name: <Boomerang:core>
+open annotation class io.buszi.boomerang.core.annotation/ExperimentalBoomerangApi : kotlin/Annotation { // io.buszi.boomerang.core.annotation/ExperimentalBoomerangApi|null[0]
+    constructor <init>() // io.buszi.boomerang.core.annotation/ExperimentalBoomerangApi.<init>|<init>(){}[0]
+}
+
+open annotation class io.buszi.boomerang.core.annotation/InternalBoomerangApi : kotlin/Annotation { // io.buszi.boomerang.core.annotation/InternalBoomerangApi|null[0]
+    constructor <init>() // io.buszi.boomerang.core.annotation/InternalBoomerangApi.<init>|<init>(){}[0]
+}
+
 abstract fun interface io.buszi.boomerang.core/BoomerangCatcher { // io.buszi.boomerang.core/BoomerangCatcher|null[0]
     abstract fun tryCatch(io.buszi.boomerang.core/Boomerang): kotlin/Boolean // io.buszi.boomerang.core/BoomerangCatcher.tryCatch|tryCatch(io.buszi.boomerang.core.Boomerang){}[0]
 }
@@ -93,6 +101,18 @@ final class io.buszi.boomerang.core/MapBoomerang : io.buszi.boomerang.core/Boome
     final fun remove(kotlin/String) // io.buszi.boomerang.core/MapBoomerang.remove|remove(kotlin.String){}[0]
 }
 
+final class io.buszi.boomerang.core/ObservableBoomerangStore : io.buszi.boomerang.core/BoomerangStore { // io.buszi.boomerang.core/ObservableBoomerangStore|null[0]
+    constructor <init>(io.buszi.boomerang.core/BoomerangStore = ...) // io.buszi.boomerang.core/ObservableBoomerangStore.<init>|<init>(io.buszi.boomerang.core.BoomerangStore){}[0]
+
+    final fun dropValue(kotlin/String) // io.buszi.boomerang.core/ObservableBoomerangStore.dropValue|dropValue(kotlin.String){}[0]
+    final fun getValue(kotlin/String): io.buszi.boomerang.core/Boomerang? // io.buszi.boomerang.core/ObservableBoomerangStore.getValue|getValue(kotlin.String){}[0]
+    final fun packState(): io.buszi.boomerang.core/Boomerang // io.buszi.boomerang.core/ObservableBoomerangStore.packState|packState(){}[0]
+    final fun restoreState(io.buszi.boomerang.core/Boomerang) // io.buszi.boomerang.core/ObservableBoomerangStore.restoreState|restoreState(io.buszi.boomerang.core.Boomerang){}[0]
+    final fun storeEvent(kotlin/String) // io.buszi.boomerang.core/ObservableBoomerangStore.storeEvent|storeEvent(kotlin.String){}[0]
+    final fun storeValue(kotlin/String, io.buszi.boomerang.core/Boomerang) // io.buszi.boomerang.core/ObservableBoomerangStore.storeValue|storeValue(kotlin.String;io.buszi.boomerang.core.Boomerang){}[0]
+    final fun tryConsumeValue(kotlin/String, io.buszi.boomerang.core/BoomerangCatcher) // io.buszi.boomerang.core/ObservableBoomerangStore.tryConsumeValue|tryConsumeValue(kotlin.String;io.buszi.boomerang.core.BoomerangCatcher){}[0]
+}
+
 open class io.buszi.boomerang.core/DefaultBoomerangStore : io.buszi.boomerang.core/BoomerangStore { // io.buszi.boomerang.core/DefaultBoomerangStore|null[0]
     constructor <init>() // io.buszi.boomerang.core/DefaultBoomerangStore.<init>|<init>(){}[0]
 
@@ -123,6 +143,7 @@ final const val io.buszi.boomerang.core/EVENT_KEY // io.buszi.boomerang.core/EVE
     final fun <get-EVENT_KEY>(): kotlin/String // io.buszi.boomerang.core/EVENT_KEY.<get-EVENT_KEY>|<get-EVENT_KEY>(){}[0]
 
 final fun (androidx.lifecycle/Lifecycle.Event).io.buszi.boomerang.core/assertValidForBoomerangCatcher() // io.buszi.boomerang.core/assertValidForBoomerangCatcher|assertValidForBoomerangCatcher@androidx.lifecycle.Lifecycle.Event(){}[0]
+final fun (io.buszi.boomerang.core/ObservableBoomerangStore).io.buszi.boomerang.core/launchCatchingOnChange(kotlinx.coroutines/CoroutineScope, androidx.lifecycle/Lifecycle, kotlin/Function0<androidx.lifecycle/Lifecycle.Event>, kotlin/Function0<kotlin/String>, kotlin/Function0<io.buszi.boomerang.core/BoomerangCatcher>): kotlinx.coroutines/Job // io.buszi.boomerang.core/launchCatchingOnChange|launchCatchingOnChange@io.buszi.boomerang.core.ObservableBoomerangStore(kotlinx.coroutines.CoroutineScope;androidx.lifecycle.Lifecycle;kotlin.Function0<androidx.lifecycle.Lifecycle.Event>;kotlin.Function0<kotlin.String>;kotlin.Function0<io.buszi.boomerang.core.BoomerangCatcher>){}[0]
 final fun io.buszi.boomerang.core/boomerangOf(kotlin/Array<out kotlin/Pair<kotlin/String, kotlin/Any>>...): io.buszi.boomerang.core/Boomerang // io.buszi.boomerang.core/boomerangOf|boomerangOf(kotlin.Array<out|kotlin.Pair<kotlin.String,kotlin.Any>>...){}[0]
 final fun io.buszi.boomerang.core/emptyBoomerang(): io.buszi.boomerang.core/Boomerang // io.buszi.boomerang.core/emptyBoomerang|emptyBoomerang(){}[0]
 final inline fun (io.buszi.boomerang.core/BoomerangStore).io.buszi.boomerang.core/storeValue(kotlin/String, kotlin/Function1<io.buszi.boomerang.core/Boomerang, kotlin/Unit>) // io.buszi.boomerang.core/storeValue|storeValue@io.buszi.boomerang.core.BoomerangStore(kotlin.String;kotlin.Function1<io.buszi.boomerang.core.Boomerang,kotlin.Unit>){}[0]

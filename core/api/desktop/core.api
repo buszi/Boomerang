@@ -130,7 +130,30 @@ public final class io/buszi/boomerang/core/MapBoomerang : io/buszi/boomerang/cor
 	public fun remove (Ljava/lang/String;)V
 }
 
+public final class io/buszi/boomerang/core/ObservableBoomerangStore : io/buszi/boomerang/core/BoomerangStore {
+	public fun <init> ()V
+	public fun <init> (Lio/buszi/boomerang/core/BoomerangStore;)V
+	public synthetic fun <init> (Lio/buszi/boomerang/core/BoomerangStore;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun dropValue (Ljava/lang/String;)V
+	public fun getValue (Ljava/lang/String;)Lio/buszi/boomerang/core/Boomerang;
+	public fun packState ()Lio/buszi/boomerang/core/Boomerang;
+	public fun restoreState (Lio/buszi/boomerang/core/Boomerang;)V
+	public fun storeEvent (Ljava/lang/String;)V
+	public fun storeValue (Ljava/lang/String;Lio/buszi/boomerang/core/Boomerang;)V
+	public fun tryConsumeValue (Ljava/lang/String;Lio/buszi/boomerang/core/BoomerangCatcher;)V
+}
+
+public final class io/buszi/boomerang/core/ObservableBoomerangStoreKt {
+	public static final fun launchCatchingOnChange (Lio/buszi/boomerang/core/ObservableBoomerangStore;Lkotlinx/coroutines/CoroutineScope;Landroidx/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lkotlinx/coroutines/Job;
+}
+
 public final class io/buszi/boomerang/core/UtilKt {
 	public static final fun assertValidForBoomerangCatcher (Landroidx/lifecycle/Lifecycle$Event;)V
+}
+
+public abstract interface annotation class io/buszi/boomerang/core/annotation/ExperimentalBoomerangApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class io/buszi/boomerang/core/annotation/InternalBoomerangApi : java/lang/annotation/Annotation {
 }
 
